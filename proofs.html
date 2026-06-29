@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proof Approval • Drummond Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    body { font-family: 'Inter', system_ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', system_ui, sans-serif; font-weight: 600; }
+    .nav-link { transition: all 0.1s ease; }
+    .nav-link:hover { color: #0D9488; }
+    .nav-link.active { color: #1F3A5F; font-weight: 600; border-bottom: 2px solid #0D9488; }
+
+    .prototype-badge { background: #FEF3C7; color: #854D0E; font-size: 9px; padding: 0 7px; height: 16px; line-height: 16px; border-radius: 4px; font-weight: 700; letter-spacing: 0.4px; }
+    .pace-note { font-size: 10px; color: #64748b; }
+
+    .proof-card {
+      transition: all .15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .proof-card:hover { box-shadow: 0 10px 15px -3px rgb(15 23 42 / 0.08); transform: translateY(-1px); }
+
+    .action-btn {
+      transition: transform .1s ease, box-shadow .1s ease;
+    }
+    .action-btn:active { transform: scale(0.985); }
+
+    .chat-bubble { max-width: 82%; padding: 9px 13px; border-radius: 14px; font-size: 13px; line-height: 1.35; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <!-- Top Nav -->
+  <div class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-screen-2xl mx-auto">
+      <div class="px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-x-4">
+          <a href="portal.html" class="flex items-center gap-x-2.5">
+            <div class="w-8 h-8 bg-[#1F3A5F] rounded-xl flex items-center justify-center">
+              <i class="fa-solid fa-print text-white text-base"></i>
+            </div>
+            <div class="font-display text-xl tracking-tighter text-[#1F3A5F] font-semibold">DRUMMOND</div>
+          </a>
+          <span class="prototype-badge">PROTOTYPE</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-x-1 text-sm">
+          <a href="portal.html" class="nav-link px-3 py-1.5 text-slate-600">Dashboard</a>
+          <a href="orders.html" class="nav-link px-3 py-1.5 text-slate-600">Orders</a>
+          <a href="proofs.html" class="nav-link active px-3 py-1.5">Proofs</a>
+          <a href="invoices.html" class="nav-link px-3 py-1.5 text-slate-600">Invoices</a>
+          <a href="account.html" class="nav-link px-3 py-1.5 text-slate-600">Account</a>
+        </div>
+
+        <div class="flex items-center gap-x-3">
+          <div class="flex items-center gap-x-2 text-sm">
+            <div class="text-right hidden sm:block">
+              <div class="font-medium text-sm">Jordan Hale</div>
+              <div class="text-[10px] text-slate-500 -mt-0.5">WinShape Foundation</div>
+            </div>
+            <img src="https://picsum.photos/id/1005/28/28" class="w-7 h-7 rounded-full ring-1 ring-slate-200" alt="">
+          </div>
+          <button onclick="logout()" class="text-xs px-3 h-8 border border-slate-200 hover:bg-slate-50 rounded-xl text-slate-600 flex items-center gap-x-1.5">
+            <i class="fa-solid fa-sign-out-alt text-xs"></i>
+            <span class="hidden sm:inline">Sign out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-screen-2xl mx-auto px-6 pt-7 pb-12">
+    <div class="flex items-end justify-between mb-5">
+      <div>
+        <div class="text-sm text-slate-500">Proof Center • Synced with Pace</div>
+        <div class="font-display text-3xl tracking-tight text-[#1F3A5F]">Proofs awaiting your approval</div>
+      </div>
+      <div id="proof-count-header" class="text-sm px-4 h-9 flex items-center bg-white border border-slate-200 rounded-2xl font-medium text-amber-700"></div>
+    </div>
+
+    <!-- Pending list -->
+    <div id="proofs-list" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Recently acted on -->
+    <div class="mt-9">
+      <div class="text-xs font-semibold tracking-wider text-slate-500 mb-2">RECENTLY ACTED ON</div>
+      <div id="acted-on-list" class="text-sm bg-white border border-slate-200 rounded-3xl p-1.5 divide-y"></div>
+    </div>
+
+    <div class="mt-6 flex justify-center">
+      <div class="text-xs pace-note flex items-center gap-x-2">
+        <i class="fa-solid fa-link"></i>
+        <span>Approving here releases the job to press in Pace. All timestamps are recorded for your team.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proof Viewer Modal -->
+  <div id="proof-modal" onclick="if (event.target.id === 'proof-modal') hideProofModal()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[75] flex items-center justify-center p-4">
+    <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden flex flex-col" style="max-height: 92vh;">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b flex items-center justify-between bg-white">
+        <div>
+          <div id="proof-modal-title" class="font-semibold text-xl text-[#1F3A5F]"></div>
+          <div id="proof-modal-meta" class="text-sm text-slate-500"></div>
+        </div>
+        <button onclick="hideProofModal()" class="text-3xl leading-none px-2 text-slate-300 hover:text-slate-500">×</button>
+      </div>
+
+      <div class="flex-1 overflow-auto p-6 grid lg:grid-cols-5 gap-7 bg-slate-50">
+        <!-- Large visual -->
+        <div class="lg:col-span-3">
+          <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-inner">
+            <div class="relative">
+              <img id="proof-modal-image" class="w-full h-auto object-contain max-h-[520px] bg-[#f8fafc]" alt="Proof visual">
+              <div class="absolute top-3 left-3 px-2.5 py-px bg-black/70 text-white text-[10px] rounded font-medium tracking-widest">PROOF — CUSTOMER REVIEW</div>
+            </div>
+          </div>
+          <div class="mt-2 flex gap-x-2">
+            <button onclick="simulateDownloadPDF()" class="text-xs flex-1 flex items-center justify-center gap-x-2 border border-slate-300 hover:bg-white rounded-2xl h-9 text-slate-600">
+              <i class="fa-solid fa-download"></i> <span>Download full PDF (high-res)</span>
+            </button>
+            <button onclick="simulateZoom()" class="text-xs px-4 border border-slate-300 hover:bg-white rounded-2xl h-9 text-slate-600">View at 100%</button>
+          </div>
+        </div>
+
+        <!-- Side info + notes -->
+        <div class="lg:col-span-2 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="uppercase text-xs tracking-wider font-medium text-slate-400 mb-2">PREPRESS NOTES</div>
+            <div id="proof-modal-notes" class="text-sm text-slate-600 leading-relaxed"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 text-sm">
+            <div class="uppercase text-xs tracking-wider font-medium text-slate-400 mb-2">ORDER LINK</div>
+            <div id="proof-modal-order-link" class="font-medium text-[#1F3A5F] cursor-pointer hover:underline" onclick="goToOrderFromProof()"></div>
+            <div class="text-xs text-slate-500 mt-1">Click to view full production timeline</div>
+          </div>
+
+          <div class="text-[11px] text-amber-600 bg-amber-50 border border-amber-100 rounded-2xl p-3">
+            <i class="fa-solid fa-exclamation-triangle mr-1"></i>
+            This is the final proof before press. Any changes after approval will incur a $420 re-plate fee.
+          </div>
+        </div>
+      </div>
+
+      <!-- Action bar -->
+      <div class="border-t bg-white px-6 py-4">
+        <div class="text-xs uppercase tracking-widest text-slate-400 mb-2 font-medium">YOUR DECISION</div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Approve -->
+          <button onclick="approveProof()" id="btn-approve"
+                  class="action-btn h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold flex items-center justify-center gap-x-2 text-sm shadow-sm">
+            <i class="fa-solid fa-check"></i>
+            <span>Approve &amp; Release to Press</span>
+          </button>
+
+          <!-- Request Changes -->
+          <button onclick="showChangesForm()" id="btn-changes"
+                  class="action-btn h-12 rounded-2xl border border-amber-300 hover:bg-amber-50 text-amber-700 font-semibold flex items-center justify-center gap-x-2 text-sm">
+            <i class="fa-solid fa-edit"></i>
+            <span>Request Changes</span>
+          </button>
+
+          <!-- Reject -->
+          <button onclick="rejectProof()" id="btn-reject"
+                  class="action-btn h-12 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold flex items-center justify-center gap-x-2 text-sm">
+            <i class="fa-solid fa-times"></i>
+            <span>Reject (provide reason)</span>
+          </button>
+        </div>
+
+        <!-- Inline changes form (hidden by default) -->
+        <div id="changes-form" class="hidden mt-4 border border-amber-200 bg-amber-50 rounded-2xl p-4">
+          <div class="text-xs font-medium text-amber-700 mb-1">What needs to change?</div>
+          <textarea id="changes-comment" rows="2" class="w-full text-sm border border-amber-200 rounded-2xl p-3 focus:border-amber-400 outline-none" placeholder="Please adjust the logo size and correct the PMS color on the accent bar..."></textarea>
+          <div class="flex gap-x-2 mt-2">
+            <button onclick="submitChanges()" class="flex-1 h-9 rounded-2xl bg-amber-600 text-white text-sm font-medium">Submit feedback &amp; hold job</button>
+            <button onclick="hideChangesForm()" class="px-4 text-sm text-amber-600">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Chatbot (same pattern) -->
+  <div id="chat-fab" onclick="toggleChat()" 
+       class="fixed bottom-6 right-6 w-12 h-12 bg-[#0D9488] hover:bg-teal-700 shadow-lg shadow-teal-900/30 text-white rounded-2xl flex items-center justify-center cursor-pointer z-[90] active:scale-95 transition">
+    <i class="fa-solid fa-comments text-xl"></i>
+  </div>
+  <div id="chat-window" class="hidden fixed bottom-20 right-5 w-80 md:w-96 bg-white border border-slate-200 shadow-2xl rounded-3xl overflow-hidden z-[95] flex flex-col" style="height: 400px;">
+    <div class="px-4 py-3 bg-[#1F3A5F] text-white flex items-center justify-between">
+      <div class="flex items-center gap-x-2.5">
+        <div class="w-7 h-7 bg-white/20 rounded-full flex items-center justify-center"><i class="fa-solid fa-robot text-sm"></i></div>
+        <div><div class="text-sm font-semibold">Pace Assist</div><div class="text-[10px] text-white/60 -mt-0.5">AI • Proof &amp; production</div></div>
+      </div>
+      <button onclick="toggleChat()" class="text-white/70 hover:text-white px-1">×</button>
+    </div>
+    <div id="chat-messages" class="flex-1 p-3 overflow-auto space-y-2.5 text-sm bg-slate-50"></div>
+    <div class="p-2 border-t bg-white">
+      <div class="flex flex-wrap gap-1.5 mb-2 px-1" id="chat-suggestions"></div>
+      <div class="flex gap-x-2">
+        <input id="chat-input" onkeypress="if (event.key === 'Enter') sendChatMessage()" class="flex-1 text-sm border border-slate-200 focus:border-[#0D9488] rounded-2xl px-3 py-2 outline-none" placeholder="Ask about proofs...">
+        <button onclick="sendChatMessage()" class="px-4 rounded-2xl bg-[#0D9488] text-white text-sm font-medium">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== MOCK + LS STATE ====================
+    const MOCK = {
+      orders: [ /* trimmed for size but sufficient */ 
+        { id: 'PO-28512', title: 'Trade Show Booth Graphics - Atlanta Expo' },
+        { id: 'PO-28402', title: 'Store Signage Refresh — 42 Locations' }
+      ],
+      proofs: [
+        { id: 'PRF-410', orderId: 'PO-28512', title: 'Trade Show 10×20 Backdrop v3', version: 3, uploaded: '2026-02-24', status: 'Pending Approval', thumbnail: 'https://picsum.photos/id/1015/320/180', full: 'https://picsum.photos/id/1015/1200/800', notes: 'Updated per your Feb 22 feedback. Please confirm logo placement and color match on the navy panel.' },
+        { id: 'PRF-407', orderId: 'PO-28402', title: 'Store Signage Refresh — Exterior Panel Set', version: 2, uploaded: '2026-02-17', status: 'Pending Approval', thumbnail: 'https://picsum.photos/id/1033/320/180', full: 'https://picsum.photos/id/1033/1200/800', notes: 'Second round. Location-specific pricing removed per your request. Ready for final sign-off.' }
+      ]
+    };
+
+    function isLoggedIn() { return localStorage.getItem('drummond_logged_in') === 'true'; }
+    function logout() { localStorage.removeItem('drummond_logged_in'); localStorage.removeItem('drummond_user_email'); window.location.href = 'portal.html'; }
+
+    function getApprovedProofs() { try { return JSON.parse(localStorage.getItem('drummond_approved_proofs') || '[]'); } catch { return []; } }
+    function getProofActions() { try { return JSON.parse(localStorage.getItem('drummond_proof_actions') || '{}'); } catch { return {}; } }
+    function setProofAction(proofId, action, comment = '') {
+      const actions = getProofActions();
+      actions[proofId] = { action, date: new Date().toISOString().slice(0,10), comment };
+      localStorage.setItem('drummond_proof_actions', JSON.stringify(actions));
+    }
+
+    let currentProof = null;
+
+    function getVisiblePendingProofs() {
+      const actions = getProofActions();
+      return MOCK.proofs.filter(p => {
+        const a = actions[p.id];
+        if (!a) return true;
+        return a.action === 'changes_requested';
+      });
+    }
+
+    function renderProofsList() {
+      const container = document.getElementById('proofs-list');
+      container.innerHTML = '';
+
+      const pending = getVisiblePendingProofs();
+      document.getElementById('proof-count-header').innerHTML = `${pending.length} proof${pending.length === 1 ? '' : 's'} need attention`;
+
+      if (pending.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white border border-slate-200 rounded-3xl p-8 text-center">
+            <i class="fa-solid fa-check-circle text-emerald-500 text-3xl mb-3"></i>
+            <div class="font-semibold">All proofs are approved.</div>
+            <div class="text-sm text-slate-500 mt-1">Your production team has been notified. Check Orders for updated timelines.</div>
+          </div>`;
+        return;
+      }
+
+      pending.forEach(proof => {
+        const order = MOCK.orders.find(o => o.id === proof.orderId);
+        const card = document.createElement('div');
+        card.className = 'proof-card bg-white border border-slate-200 rounded-3xl overflow-hidden cursor-pointer';
+        card.onclick = () => showProofModal(proof.id);
+
+        card.innerHTML = `
+          <div class="flex gap-x-4 p-4">
+            <img src="${proof.thumbnail}" class="w-20 h-20 object-cover rounded-2xl border border-slate-100 flex-shrink-0" alt="">
+            <div class="min-w-0 flex-1 pt-0.5">
+              <div class="font-semibold text-[#1F3A5F] leading-tight">${proof.title}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${proof.orderId} • v${proof.version} • uploaded ${proof.uploaded}</div>
+              <div class="mt-3 inline-flex text-xs px-2.5 py-px rounded-xl bg-amber-100 text-amber-700 font-medium">Pending your review</div>
+            </div>
+          </div>
+          <div class="px-4 py-2.5 border-t bg-slate-50 flex items-center justify-between text-xs">
+            <div class="text-slate-500">Click to review &amp; decide</div>
+            <div class="text-[#0D9488] font-medium flex items-center gap-x-1">Open proof <i class="fa-solid fa-arrow-right text-xs"></i></div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderActedOn() {
+      const container = document.getElementById('acted-on-list');
+      container.innerHTML = '';
+      const actions = getProofActions();
+      const acted = Object.keys(actions).map(id => {
+        const p = MOCK.proofs.find(x => x.id === id);
+        return p ? {...p, action: actions[id]} : null;
+      }).filter(Boolean);
+
+      if (acted.length === 0) {
+        const d = document.createElement('div');
+        d.className = 'px-4 py-4 text-sm text-slate-400';
+        d.textContent = 'No recent decisions yet in this session.';
+        container.appendChild(d);
+        return;
+      }
+
+      acted.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'px-4 py-3 flex items-center justify-between text-sm';
+        const label = item.action.action === 'approved' ? 'Approved' : item.action.action === 'changes_requested' ? 'Changes requested' : 'Rejected';
+        const color = item.action.action === 'approved' ? 'emerald' : item.action.action === 'changes_requested' ? 'amber' : 'slate';
+        div.innerHTML = `
+          <div>
+            <span class="font-medium">${item.title}</span> 
+            <span class="text-xs text-slate-400">• ${item.action.date}</span>
+          </div>
+          <div class="px-2.5 py-px text-xs font-semibold rounded-xl bg-${color}-100 text-${color}-700">${label}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // ==================== PROOF MODAL ====================
+    function showProofModal(proofId) {
+      const proof = MOCK.proofs.find(p => p.id === proofId);
+      if (!proof) return;
+      currentProof = proof;
+
+      document.getElementById('proof-modal-title').textContent = proof.title;
+      document.getElementById('proof-modal-meta').textContent = `${proof.orderId} • Version ${proof.version} • ${proof.uploaded}`;
+      document.getElementById('proof-modal-image').src = proof.full;
+      document.getElementById('proof-modal-notes').textContent = proof.notes;
+
+      const link = document.getElementById('proof-modal-order-link');
+      link.textContent = proof.orderId + ' — ' + (MOCK.orders.find(o => o.id === proof.orderId)?.title || '');
+
+      // reset forms
+      document.getElementById('changes-form').classList.add('hidden');
+      document.getElementById('btn-approve').disabled = false;
+      document.getElementById('btn-changes').disabled = false;
+      document.getElementById('btn-reject').disabled = false;
+
+      const modal = document.getElementById('proof-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function hideProofModal() {
+      const m = document.getElementById('proof-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      currentProof = null;
+    }
+
+    function showLoadingOnButton(btn, text) {
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="flex items-center gap-x-2 justify-center"><i class="fa-solid fa-spinner fa-spin"></i> ${text}</span>`;
+      return () => { btn.disabled = false; btn.innerHTML = orig; };
+    }
+
+    function approveProof() {
+      if (!currentProof) return;
+      const btn = document.getElementById('btn-approve');
+      const reset = showLoadingOnButton(btn, 'Approving...');
+
+      setTimeout(() => {
+        setProofAction(currentProof.id, 'approved', '');
+        reset();
+        hideProofModal();
+        renderProofsList();
+        renderActedOn();
+        showToast('Proof approved. Job released to press in Pace. You will receive a production start notification within 30 minutes.');
+      }, 720);
+    }
+
+    function showChangesForm() {
+      document.getElementById('changes-form').classList.remove('hidden');
+      document.getElementById('changes-comment').focus();
+    }
+
+    function hideChangesForm() {
+      document.getElementById('changes-form').classList.add('hidden');
+    }
+
+    function submitChanges() {
+      if (!currentProof) return;
+      const comment = document.getElementById('changes-comment').value.trim() || 'Minor adjustments requested';
+      const btn = document.querySelector('#changes-form button');
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Submitting...';
+
+      setTimeout(() => {
+        setProofAction(currentProof.id, 'changes_requested', comment);
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        hideProofModal();
+        renderProofsList();
+        renderActedOn();
+        showToast('Changes submitted. Your prepress team will revise and upload a new proof within 4 hours.');
+      }, 650);
+    }
+
+    function rejectProof() {
+      if (!currentProof) return;
+      const reason = prompt('Please briefly describe the reason for rejection (this will be logged in Pace):', 'Design does not match brand guidelines');
+      if (reason === null) return;
+
+      const btn = document.getElementById('btn-reject');
+      const reset = showLoadingOnButton(btn, 'Recording...');
+
+      setTimeout(() => {
+        setProofAction(currentProof.id, 'rejected', reason);
+        reset();
+        hideProofModal();
+        renderProofsList();
+        renderActedOn();
+        showToast('Rejection recorded. Your account manager has been notified and will contact you shortly.');
+      }, 620);
+    }
+
+    function simulateDownloadPDF() {
+      const btns = event.currentTarget;
+      showToast('Downloading high-res proof PDF... (simulated)');
+      setTimeout(() => showToast('Downloaded to your Downloads folder.'), 1400);
+    }
+
+    function simulateZoom() {
+      const img = document.getElementById('proof-modal-image');
+      if (img.style.transform === 'scale(1.6)') {
+        img.style.transition = 'transform .2s';
+        img.style.transform = 'scale(1)';
+      } else {
+        img.style.transition = 'transform .2s';
+        img.style.transform = 'scale(1.6)';
+      }
+    }
+
+    function goToOrderFromProof() {
+      if (!currentProof) return;
+      hideProofModal();
+      window.location.href = `orders.html?order=${currentProof.orderId}`;
+    }
+
+    // ==================== CHATBOT (lightweight copy) ====================
+    let chatOpen = false;
+    function initChatbot() {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs || msgs.dataset.ready) return;
+      msgs.dataset.ready = 'true';
+      addChatMessage('ai', 'Hi. I can help with proof status or explain what the prepress notes mean. Try the prompts below.');
+      const sug = document.getElementById('chat-suggestions');
+      if (sug) {
+        ['What happens after I approve?', 'Show me the other proof', 'How long until press?'].forEach(t => {
+          const b = document.createElement('button');
+          b.className = 'text-xs px-3 py-1 bg-white border border-slate-200 hover:border-teal-300 rounded-2xl';
+          b.textContent = t;
+          b.onclick = () => { addChatMessage('user', t); setTimeout(() => respondToProofChat(t), 300); };
+          sug.appendChild(b);
+        });
+      }
+    }
+    function addChatMessage(role, text) {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs) return;
+      const d = document.createElement('div');
+      d.className = `flex ${role === 'user' ? 'justify-end' : ''}`;
+      d.innerHTML = `<div class="chat-bubble ${role === 'user' ? 'bg-[#1F3A5F] text-white' : 'bg-white border border-slate-200'}">${text}</div>`;
+      msgs.appendChild(d);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    function respondToProofChat(text) {
+      const t = text.toLowerCase();
+      let r = 'All proof decisions are recorded instantly in Pace and trigger the next production step.';
+      if (t.includes('approve')) r = 'Once approved the job moves into the production queue. You will see updated status in Orders within minutes.';
+      if (t.includes('how long')) r = 'Typical turnaround after final proof approval is 36–48 hours to ship for standard jobs.';
+      addChatMessage('ai', r);
+    }
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      if (!input || !input.value.trim()) return;
+      const v = input.value.trim();
+      addChatMessage('user', v);
+      input.value = '';
+      setTimeout(() => respondToProofChat(v), 380);
+    }
+    function toggleChat() {
+      const w = document.getElementById('chat-window');
+      chatOpen = !chatOpen;
+      if (chatOpen) {
+        w.classList.remove('hidden'); w.classList.add('flex');
+        setTimeout(() => document.getElementById('chat-input')?.focus(), 60);
+      } else { w.classList.remove('flex'); w.classList.add('hidden'); }
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[99] bg-[#1F3A5F] text-white text-sm px-5 h-10 flex items-center gap-x-2 rounded-2xl shadow-xl`;
+      t.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-400"></i> <span>${msg}</span>`;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.transition = 'all .2s'; t.style.opacity = '0'; setTimeout(() => t.parentNode && t.parentNode.removeChild(t), 150); }, 2800);
+    }
+
+    function initProofs() {
+      if (!isLoggedIn()) { window.location.href = 'portal.html'; return; }
+
+      renderProofsList();
+      renderActedOn();
+      initChatbot();
+
+      // Keyboard shortcut
+      document.addEventListener('keydown', e => {
+        if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          const first = document.querySelector('#proofs-list .proof-card');
+          if (first) first.click();
+        }
+      });
+
+      console.log('%c[Drummond Proofs] Approve / Request Changes / Reject all fully functional with persistence.', 'color:#64748b');
+    }
+
+    window.onload = initProofs;
+  </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drummond Prototype – Open This First</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600&amp;display=swap');
+    
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f8fafc;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      max-width: 520px;
+      margin: 40px 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px -10px rgb(15 23 42 / 0.1), 0 4px 6px -1px rgb(15 23 42 / 0.05);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    .header {
+      background: #1F3A5F;
+      color: white;
+      padding: 32px 28px;
+      text-align: center;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .logo-box {
+      width: 42px;
+      height: 42px;
+      background: #0D9488;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .title {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .content {
+      padding: 32px 28px;
+    }
+    .step {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .step-number {
+      width: 28px;
+      height: 28px;
+      background: #0D9488;
+      color: white;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .step-text {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .step-text strong {
+      color: #1F3A5F;
+    }
+    .warning {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.4;
+      margin: 24px 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1F3A5F;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 14px 28px;
+      border-radius: 9999px;
+      text-decoration: none;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      background: #162D4A;
+      transform: translateY(-1px);
+    }
+    .creds {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: ui-monospace, monospace;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+    .footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: #64748b;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-box">
+          <span style="color:white; font-size:22px;">🖨️</span>
+        </div>
+        <span class="title" style="color:white;">DRUMMOND</span>
+      </div>
+      <div style="opacity:0.85; font-size:13px; letter-spacing:0.5px;">PROTOTYPE</div>
+    </div>
+
+    <div class="content">
+      <h1 style="margin:0 0 8px 0; font-size:22px; color:#1F3A5F; font-weight:600;">Thank you for reviewing this prototype</h1>
+      <p style="margin:0 0 24px 0; color:#475569; font-size:15px; line-height:1.5;">
+        This is a fully interactive, self-contained demonstration of a modern customer portal for Drummond.
+      </p>
+
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-text">
+          <strong>Double-click the file named <span style="color:#0D9488;">index.html</span></strong><br>
+          inside this folder.
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-text">
+          The prototype will open in your web browser.<br>
+          No software installation is needed.
+        </div>
+      </div>
+
+      <div class="warning">
+        <strong>First-time note:</strong> Please be connected to the internet the first time you open it. 
+        It loads the visual design from trusted sources (this only happens once — your browser will remember it afterward).
+      </div>
+
+      <a href="proposal.html" class="btn" style="width:100%; box-sizing:border-box; background:#0D9488; margin-top:12px;">
+        Read Strategic Proposal Overview →
+      </a>
+
+      <a href="index.html" class="btn" style="width:100%; box-sizing:border-box;">
+        Open the Prototype →
+      </a>
+
+      <div class="creds">
+        <strong>Demo login (inside the portal):</strong><br>
+        Email: <strong>demo@winshape.org</strong><br>
+        Password: <strong>demo123</strong>
+      </div>
+
+      <p style="margin-top:24px; font-size:13px; color:#64748b; line-height:1.4;">
+        All interactions are simulated in your browser. 
+        Try the proof approval flow and the floating AI assistant — they are fully functional.
+      </p>
+    </div>
+
+    <div class="footer">
+      Drummond Concept Prototype • 2026
+    </div>
+  </div>
+</body>
+</html>

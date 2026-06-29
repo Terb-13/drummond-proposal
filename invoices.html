@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoices &amp; Payments • Drummond Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    body { font-family: 'Inter', system_ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', system_ui, sans-serif; font-weight: 600; }
+    .nav-link { transition: all 0.1s ease; }
+    .nav-link:hover { color: #0D9488; }
+    .nav-link.active { color: #1F3A5F; font-weight: 600; border-bottom: 2px solid #0D9488; }
+
+    .prototype-badge { background: #FEF3C7; color: #854D0E; font-size: 9px; padding: 0 7px; height: 16px; line-height: 16px; border-radius: 4px; font-weight: 700; letter-spacing: 0.4px; }
+    .pace-note { font-size: 10px; color: #64748b; }
+
+    .inv-row { transition: background .1s ease; }
+    .inv-row:hover { background: #f8fafc; }
+
+    .status-paid { background:#D1FAE5; color:#065F46; font-weight:600; font-size:11px; padding:1px 9px; border-radius:9999px; }
+    .status-due { background:#FEF3C7; color:#92400E; font-weight:600; font-size:11px; padding:1px 9px; border-radius:9999px; }
+    .status-overdue { background:#FEE2E2; color:#991B1B; font-weight:600; font-size:11px; padding:1px 9px; border-radius:9999px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <!-- Top Nav -->
+  <div class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-screen-2xl mx-auto">
+      <div class="px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-x-4">
+          <a href="portal.html" class="flex items-center gap-x-2.5">
+            <div class="w-8 h-8 bg-[#1F3A5F] rounded-xl flex items-center justify-center">
+              <i class="fa-solid fa-print text-white text-base"></i>
+            </div>
+            <div class="font-display text-xl tracking-tighter text-[#1F3A5F] font-semibold">DRUMMOND</div>
+          </a>
+          <span class="prototype-badge">PROTOTYPE</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-x-1 text-sm">
+          <a href="portal.html" class="nav-link px-3 py-1.5 text-slate-600">Dashboard</a>
+          <a href="orders.html" class="nav-link px-3 py-1.5 text-slate-600">Orders</a>
+          <a href="proofs.html" class="nav-link px-3 py-1.5 text-slate-600">Proofs</a>
+          <a href="invoices.html" class="nav-link active px-3 py-1.5">Invoices</a>
+          <a href="account.html" class="nav-link px-3 py-1.5 text-slate-600">Account</a>
+        </div>
+
+        <div class="flex items-center gap-x-3">
+          <div class="flex items-center gap-x-2 text-sm">
+            <div class="text-right hidden sm:block">
+              <div class="font-medium text-sm">Jordan Hale</div>
+              <div class="text-[10px] text-slate-500 -mt-0.5">WinShape Foundation</div>
+            </div>
+            <img src="https://picsum.photos/id/1005/28/28" class="w-7 h-7 rounded-full ring-1 ring-slate-200" alt="">
+          </div>
+          <button onclick="logout()" class="text-xs px-3 h-8 border border-slate-200 hover:bg-slate-50 rounded-xl text-slate-600 flex items-center gap-x-1.5">
+            <i class="fa-solid fa-sign-out-alt text-xs"></i>
+            <span class="hidden sm:inline">Sign out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-screen-2xl mx-auto px-6 pt-7 pb-12">
+    <div class="flex items-end justify-between mb-5">
+      <div>
+        <div class="text-sm text-slate-500">Finance • Powered by Pace</div>
+        <div class="font-display text-3xl tracking-tight text-[#1F3A5F]">Invoices &amp; Payments</div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs text-slate-500">Current outstanding</div>
+        <div id="outstanding-total" class="text-3xl font-semibold tabular-nums text-[#1F3A5F]"></div>
+      </div>
+    </div>
+
+    <!-- Summary bar -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-4 mb-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+      <div><span class="text-slate-500">Total invoices:</span> <span class="font-semibold" id="total-invoices"></span></div>
+      <div><span class="text-slate-500">Paid this period:</span> <span class="font-semibold text-emerald-600" id="paid-count"></span></div>
+      <div><span class="text-slate-500">Due soon:</span> <span class="font-semibold text-amber-600" id="due-count"></span></div>
+      <div class="ml-auto text-xs text-slate-400 flex items-center">All amounts in USD • Payments processed via Pace</div>
+    </div>
+
+    <!-- Invoices list -->
+    <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b bg-slate-50 text-left">
+            <th class="py-3 pl-6 font-medium text-slate-500 text-xs w-28">Invoice</th>
+            <th class="py-3 font-medium text-slate-500 text-xs">Related Order</th>
+            <th class="py-3 font-medium text-slate-500 text-xs w-24">Issued</th>
+            <th class="py-3 font-medium text-slate-500 text-xs w-28">Due</th>
+            <th class="py-3 font-medium text-slate-500 text-xs text-right w-28">Amount</th>
+            <th class="py-3 font-medium text-slate-500 text-xs w-24">Status</th>
+            <th class="py-3 pr-6 font-medium text-slate-500 text-xs text-center w-32">Action</th>
+          </tr>
+        </thead>
+        <tbody id="invoices-tbody" class="divide-y text-sm"></tbody>
+      </table>
+    </div>
+
+    <div class="mt-4 text-center">
+      <div class="text-xs pace-note flex items-center justify-center gap-x-2">
+        <i class="fa-solid fa-link"></i>
+        <span>Paying an invoice here records the transaction directly in Pace and triggers receipt + updated statement.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invoice Preview Modal -->
+  <div id="invoice-modal" onclick="if (event.target.id === 'invoice-modal') hideInvoiceModal()" class="hidden fixed inset-0 bg-black/60 backdrop-blur z-[70] flex items-center justify-center p-4">
+    <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 pt-5 pb-3 border-b flex justify-between items-start">
+        <div>
+          <div class="font-semibold text-xl" id="inv-modal-id"></div>
+          <div class="text-sm text-slate-500" id="inv-modal-order"></div>
+        </div>
+        <div class="text-right">
+          <div id="inv-modal-status" class="inline-block"></div>
+          <div class="text-xs text-slate-400 mt-1">Issued <span id="inv-modal-issued"></span></div>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <div class="flex justify-between items-baseline">
+          <div>
+            <div class="text-xs text-slate-500">AMOUNT DUE</div>
+            <div id="inv-modal-amount" class="text-4xl font-semibold tabular-nums text-[#1F3A5F]"></div>
+          </div>
+          <div class="text-right text-sm">
+            <div class="text-slate-500">Due date</div>
+            <div id="inv-modal-due" class="font-medium"></div>
+          </div>
+        </div>
+
+        <div class="mt-6 border-t pt-4">
+          <div class="text-xs font-medium tracking-wider text-slate-400 mb-2">LINE ITEMS (from Pace)</div>
+          <div id="inv-modal-lines" class="text-sm space-y-1 text-slate-600"></div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t flex justify-between text-sm">
+          <div class="text-slate-500">Billed to</div>
+          <div class="text-right font-medium">WinShape Foundation<br><span class="font-normal text-slate-500 text-xs">Attn: Jordan Hale</span></div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 flex items-center justify-between border-t">
+        <button onclick="hideInvoiceModal()" class="text-sm px-4 h-9 rounded-2xl border">Close</button>
+        <button onclick="downloadInvoicePDF()" class="text-sm px-5 h-9 rounded-2xl border border-slate-300 flex items-center gap-x-2 hover:bg-white">
+          <i class="fa-solid fa-download text-xs"></i> <span>Download PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="pay-modal" onclick="if (event.target.id === 'pay-modal') hidePayModal()" class="hidden fixed inset-0 bg-black/60 backdrop-blur z-[80] flex items-center justify-center p-4">
+    <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b">
+        <div class="font-semibold">Pay Invoice <span id="pay-inv-id" class="font-normal text-slate-500"></span></div>
+        <div class="text-xs text-slate-500 mt-0.5">Secure payment processed through Pace</div>
+      </div>
+
+      <div class="p-6 space-y-4 text-sm">
+        <div class="flex justify-between items-center bg-slate-50 border border-slate-100 rounded-2xl px-4 h-12">
+          <div>Amount</div>
+          <div id="pay-amount" class="font-semibold tabular-nums text-lg"></div>
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-slate-500 block mb-1">Card number</label>
+          <input value="4242 4242 4242 4242" class="w-full border border-slate-200 rounded-2xl px-4 py-2 text-sm font-mono focus:border-[#0D9488]">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-medium text-slate-500 block mb-1">Expiry</label>
+            <input value="04 / 28" class="w-full border border-slate-200 rounded-2xl px-4 py-2 text-sm font-mono focus:border-[#0D9488]">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-500 block mb-1">CVC</label>
+            <input value="123" class="w-full border border-slate-200 rounded-2xl px-4 py-2 text-sm font-mono focus:border-[#0D9488]">
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-500 block mb-1">Name on card</label>
+          <input value="Jordan Hale" class="w-full border border-slate-200 rounded-2xl px-4 py-2 text-sm focus:border-[#0D9488]">
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t flex gap-x-3">
+        <button onclick="hidePayModal()" class="flex-1 h-11 rounded-2xl border text-sm font-medium">Cancel</button>
+        <button onclick="completePayment(this)" id="pay-confirm-btn"
+                class="flex-1 h-11 rounded-2xl bg-[#0D9488] hover:bg-teal-700 text-white font-semibold text-sm flex items-center justify-center gap-x-2">
+          Pay now
+        </button>
+      </div>
+      <div class="px-6 pb-4 text-[10px] text-center text-slate-400">This is a simulated payment for the prototype. No card is charged.</div>
+    </div>
+  </div>
+
+  <!-- Floating Chat -->
+  <div id="chat-fab" onclick="toggleChat()" class="fixed bottom-6 right-6 w-12 h-12 bg-[#0D9488] hover:bg-teal-700 shadow-lg text-white rounded-2xl flex items-center justify-center cursor-pointer z-[90]">
+    <i class="fa-solid fa-comments text-xl"></i>
+  </div>
+  <div id="chat-window" class="hidden fixed bottom-20 right-5 w-80 md:w-96 bg-white border border-slate-200 shadow-2xl rounded-3xl overflow-hidden z-[95] flex flex-col" style="height: 380px;">
+    <div class="px-4 py-3 bg-[#1F3A5F] text-white flex justify-between">
+      <div class="flex items-center gap-x-2"><div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center"><i class="fa-solid fa-robot text-sm"></i></div><span class="font-semibold text-sm">Pace Assist</span></div>
+      <button onclick="toggleChat()" class="text-white/70">×</button>
+    </div>
+    <div id="chat-messages" class="flex-1 p-3 overflow-auto bg-slate-50 text-sm space-y-2"></div>
+    <div class="p-2 border-t bg-white flex gap-x-2">
+      <input id="chat-input" onkeypress="if(event.key==='Enter')sendChatMessage()" class="flex-1 text-sm border rounded-2xl px-3 py-2" placeholder="How do I pay?">
+      <button onclick="sendChatMessage()" class="bg-[#0D9488] text-white px-4 rounded-2xl text-sm">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const MOCK = {
+      invoices: [
+        { id: 'INV-9204', orderId: 'PO-28491', amount: 8420, due: '2026-03-10', status: 'Due', issued: '2026-02-18' },
+        { id: 'INV-9188', orderId: 'PO-28302', amount: 2890, due: '2026-02-20', status: 'Paid', issued: '2026-01-28', paidDate: '2026-02-19' },
+        { id: 'INV-9199', orderId: 'PO-28455', amount: 3150, due: '2026-03-01', status: 'Due', issued: '2026-02-12' },
+        { id: 'INV-9172', orderId: 'PO-28402', amount: 6740, due: '2026-02-25', status: 'Overdue', issued: '2026-02-04' },
+        { id: 'INV-9165', orderId: 'PO-28540', amount: 4680, due: '2026-03-18', status: 'Due', issued: '2026-02-22' }
+      ],
+      orders: {
+        'PO-28491': 'Q2 Retail Window Displays',
+        'PO-28302': 'New Hire Onboarding Kits — Q1',
+        'PO-28455': 'Spring Direct Mail — Member Acquisition',
+        'PO-28402': 'Store Signage Refresh — 42 Locations',
+        'PO-28540': 'Promotional Drinkware — Summer Promo'
+      }
+    };
+
+    function isLoggedIn() { return localStorage.getItem('drummond_logged_in') === 'true'; }
+    function logout() { localStorage.removeItem('drummond_logged_in'); localStorage.removeItem('drummond_user_email'); window.location.href = 'portal.html'; }
+
+    function getPaidInvoices() { try { return JSON.parse(localStorage.getItem('drummond_paid_invoices') || '[]'); } catch { return []; } }
+    function setPaidInvoices(arr) { localStorage.setItem('drummond_paid_invoices', JSON.stringify(arr)); }
+
+    function getEffectiveInvoices() {
+      const paid = getPaidInvoices();
+      return MOCK.invoices.map(inv => {
+        const i = {...inv};
+        if (paid.includes(i.id)) {
+          i.status = 'Paid';
+          if (!i.paidDate) i.paidDate = new Date().toISOString().slice(0,10);
+        }
+        return i;
+      });
+    }
+
+    function renderInvoices() {
+      const tbody = document.getElementById('invoices-tbody');
+      tbody.innerHTML = '';
+      const list = getEffectiveInvoices();
+
+      // Update header numbers
+      let outstanding = 0;
+      let paidC = 0, dueC = 0;
+      list.forEach(i => {
+        if (i.status === 'Paid') paidC++;
+        else { dueC++; outstanding += i.amount; }
+      });
+      document.getElementById('outstanding-total').textContent = '$' + outstanding.toLocaleString();
+      document.getElementById('total-invoices').textContent = list.length;
+      document.getElementById('paid-count').textContent = paidC + ' paid';
+      document.getElementById('due-count').textContent = dueC + ' open';
+
+      list.forEach(inv => {
+        const tr = document.createElement('tr');
+        tr.className = 'inv-row';
+        const statusHTML = inv.status === 'Paid' 
+          ? `<span class="status-paid">Paid</span>` 
+          : inv.status === 'Overdue' ? `<span class="status-overdue">Overdue</span>` : `<span class="status-due">Due</span>`;
+
+        const actionHTML = inv.status === 'Paid' 
+          ? `<button onclick="viewInvoice('${inv.id}')" class="text-xs px-4 h-8 rounded-2xl border">View receipt</button>`
+          : `<div class="flex gap-x-1.5 justify-center"><button onclick="viewInvoice('${inv.id}')" class="text-xs px-3 h-8 rounded-2xl border">View</button><button onclick="openPayModal('${inv.id}')" class="text-xs px-4 h-8 rounded-2xl bg-[#0D9488] text-white font-medium">Pay Now</button></div>`;
+
+        tr.innerHTML = `
+          <td class="pl-6 py-3 font-medium text-[#1F3A5F]">${inv.id}</td>
+          <td class="py-3">${inv.orderId} <span class="text-xs text-slate-400">— ${MOCK.orders[inv.orderId] || ''}</span></td>
+          <td class="py-3 text-slate-500">${inv.issued}</td>
+          <td class="py-3 ${inv.status === 'Overdue' ? 'text-rose-600 font-medium' : ''}">${inv.due}</td>
+          <td class="py-3 text-right font-semibold tabular-nums">$${inv.amount.toLocaleString()}</td>
+          <td class="py-3">${statusHTML}</td>
+          <td class="py-3 pr-6">${actionHTML}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    let currentInvoice = null;
+
+    function viewInvoice(invId) {
+      const inv = getEffectiveInvoices().find(i => i.id === invId);
+      if (!inv) return;
+      currentInvoice = inv;
+
+      document.getElementById('inv-modal-id').textContent = inv.id;
+      document.getElementById('inv-modal-order').textContent = inv.orderId + ' • ' + (MOCK.orders[inv.orderId] || '');
+      document.getElementById('inv-modal-amount').textContent = '$' + inv.amount.toLocaleString();
+      document.getElementById('inv-modal-due').textContent = inv.due;
+      document.getElementById('inv-modal-issued').textContent = inv.issued;
+
+      const st = document.getElementById('inv-modal-status');
+      st.innerHTML = inv.status === 'Paid' 
+        ? `<span class="status-paid px-3 py-px">Paid ${inv.paidDate || ''}</span>` 
+        : inv.status === 'Overdue' ? `<span class="status-overdue px-3 py-px">Overdue</span>` : `<span class="status-due px-3 py-px">Due</span>`;
+
+      const lines = document.getElementById('inv-modal-lines');
+      lines.innerHTML = `
+        <div class="flex justify-between"><div>Production &amp; materials</div><div>$${(inv.amount * 0.78).toFixed(0)}</div></div>
+        <div class="flex justify-between"><div>Fulfillment &amp; kitting</div><div>$${(inv.amount * 0.14).toFixed(0)}</div></div>
+        <div class="flex justify-between"><div>Shipping &amp; logistics</div><div>$${(inv.amount * 0.08).toFixed(0)}</div></div>
+      `;
+
+      const m = document.getElementById('invoice-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function hideInvoiceModal() {
+      const m = document.getElementById('invoice-modal');
+      m.classList.remove('flex');
+      m.classList.add('hidden');
+    }
+
+    function downloadInvoicePDF() {
+      showToast('Invoice PDF downloaded (simulated)');
+    }
+
+    function openPayModal(invId) {
+      const inv = getEffectiveInvoices().find(i => i.id === invId);
+      if (!inv || inv.status === 'Paid') return;
+
+      currentInvoice = inv;
+      document.getElementById('pay-inv-id').textContent = inv.id;
+      document.getElementById('pay-amount').textContent = '$' + inv.amount.toLocaleString();
+
+      const m = document.getElementById('pay-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function hidePayModal() {
+      const m = document.getElementById('pay-modal');
+      m.classList.remove('flex');
+      m.classList.add('hidden');
+    }
+
+    function completePayment(btn) {
+      if (!currentInvoice) return;
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="flex gap-x-2 items-center justify-center"><i class="fa-solid fa-spinner fa-spin"></i> Processing...</span>`;
+
+      setTimeout(() => {
+        const paid = getPaidInvoices();
+        if (!paid.includes(currentInvoice.id)) paid.push(currentInvoice.id);
+        setPaidInvoices(paid);
+
+        btn.innerHTML = `<span class="flex gap-x-2 items-center justify-center"><i class="fa-solid fa-check"></i> Payment successful</span>`;
+
+        setTimeout(() => {
+          hidePayModal();
+          renderInvoices();
+          showToast(`Payment of $${currentInvoice.amount.toLocaleString()} recorded in Pace. Receipt emailed.`);
+          // Also update dashboard outstanding if user navigates back
+        }, 680);
+      }, 1150);
+    }
+
+    // Minimal chatbot
+    function initChat() {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs || msgs.dataset.init) return; msgs.dataset.init = '1';
+      addChat('ai', 'I can explain invoice status or walk you through paying an invoice.');
+    }
+    function addChat(role, txt) {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs) return;
+      const d = document.createElement('div');
+      d.className = `flex ${role==='user'?'justify-end':''}`;
+      d.innerHTML = `<div class="max-w-[80%] px-3 py-1.5 text-sm rounded-2xl ${role==='user'?'bg-[#1F3A5F] text-white':'bg-white border'}">${txt}</div>`;
+      msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+    }
+    function sendChatMessage() {
+      const i = document.getElementById('chat-input'); if (!i || !i.value.trim()) return;
+      addChat('user', i.value.trim()); const v = i.value.trim(); i.value='';
+      setTimeout(() => addChat('ai', v.toLowerCase().includes('pay') ? 'Click Pay Now on any open invoice. The flow is fully simulated.' : 'All payments post instantly to Pace and update your dashboard balance.'), 420);
+    }
+    function toggleChat() {
+      const w = document.getElementById('chat-window');
+      if (w.classList.contains('hidden')) { w.classList.remove('hidden'); w.classList.add('flex'); } else { w.classList.remove('flex'); w.classList.add('hidden'); }
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[99] bg-[#1F3A5F] text-white px-5 h-10 text-sm flex items-center gap-x-2 rounded-2xl shadow-xl`;
+      t.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-400"></i> <span>${msg}</span>`;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.transition='all .2s'; t.style.opacity=0; setTimeout(()=>t.parentNode&&t.parentNode.removeChild(t),150); }, 2600);
+    }
+
+    function initInvoices() {
+      if (!isLoggedIn()) { window.location.href='portal.html'; return; }
+      renderInvoices();
+      initChat();
+      console.log('%c[Drummond Invoices] Pay Now flow + persistence ready.', 'color:#64748b');
+    }
+    window.onload = initInvoices;
+  </script>
+</body>
+</html>

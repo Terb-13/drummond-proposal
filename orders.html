@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Tracking • Drummond Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    body { font-family: 'Inter', system_ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', system_ui, sans-serif; font-weight: 600; }
+    .nav-link { transition: all 0.1s ease; }
+    .nav-link:hover { color: #0D9488; }
+    .nav-link.active { color: #1F3A5F; font-weight: 600; border-bottom: 2px solid #0D9488; }
+
+    .status-pill { font-size: 11px; padding: 1px 10px; border-radius: 9999px; font-weight: 600; letter-spacing: -.2px; }
+    .status-in-production { background: #FEF3C7; color: #92400E; }
+    .status-shipped { background: #DBEAFE; color: #1E40AF; }
+    .status-delivered { background: #D1FAE5; color: #065F46; }
+    .status-proofing { background: #FCE7F3; color: #9D174D; }
+    .status-approved { background: #CFFAFE; color: #0E7490; }
+
+    .prototype-badge { background: #FEF3C7; color: #854D0E; font-size: 9px; padding: 0 7px; height: 16px; line-height: 16px; border-radius: 4px; font-weight: 700; letter-spacing: 0.4px; }
+    .pace-note { font-size: 10px; color: #64748b; }
+
+    .order-row { transition: background .1s ease; }
+    .order-row:hover { background: #f8fafc; }
+
+    .timeline-step { position: relative; padding-left: 28px; }
+    .timeline-step:before { content: ''; position: absolute; left: 9px; top: 4px; bottom: -4px; width: 2px; background: #e2e8f0; }
+    .timeline-step:last-child:before { display: none; }
+    .timeline-dot { position: absolute; left: 0; width: 20px; height: 20px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+    .timeline-dot.complete { background: #0D9488; color: white; }
+    .timeline-dot.pending { background: white; border: 2px solid #cbd5e1; color: #64748b; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <!-- Top Nav (consistent) -->
+  <div class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-screen-2xl mx-auto">
+      <div class="px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-x-4">
+          <a href="portal.html" class="flex items-center gap-x-2.5">
+            <div class="w-8 h-8 bg-[#1F3A5F] rounded-xl flex items-center justify-center">
+              <i class="fa-solid fa-print text-white text-base"></i>
+            </div>
+            <div class="font-display text-xl tracking-tighter text-[#1F3A5F] font-semibold">DRUMMOND</div>
+          </a>
+          <span class="prototype-badge">PROTOTYPE</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-x-1 text-sm">
+          <a href="portal.html" class="nav-link px-3 py-1.5 text-slate-600">Dashboard</a>
+          <a href="orders.html" class="nav-link active px-3 py-1.5">Orders</a>
+          <a href="proofs.html" class="nav-link px-3 py-1.5 text-slate-600">Proofs</a>
+          <a href="invoices.html" class="nav-link px-3 py-1.5 text-slate-600">Invoices</a>
+          <a href="account.html" class="nav-link px-3 py-1.5 text-slate-600">Account</a>
+        </div>
+
+        <div class="flex items-center gap-x-3">
+          <div class="flex items-center gap-x-2 text-sm">
+            <div class="text-right hidden sm:block">
+              <div class="font-medium text-sm">Jordan Hale</div>
+              <div class="text-[10px] text-slate-500 -mt-0.5">WinShape Foundation</div>
+            </div>
+            <img src="https://picsum.photos/id/1005/28/28" class="w-7 h-7 rounded-full ring-1 ring-slate-200" alt="">
+          </div>
+          <button onclick="logout()" class="text-xs px-3 h-8 border border-slate-200 hover:bg-slate-50 rounded-xl text-slate-600 flex items-center gap-x-1.5">
+            <i class="fa-solid fa-sign-out-alt text-xs"></i>
+            <span class="hidden sm:inline">Sign out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-screen-2xl mx-auto px-6 pt-7 pb-12">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-y-3 mb-5">
+      <div>
+        <div class="text-sm text-slate-500 flex items-center gap-x-2">
+          <a href="portal.html" class="hover:text-slate-600">Dashboard</a> 
+          <span class="text-slate-300">/</span> 
+          <span>Order Tracking</span>
+        </div>
+        <div class="font-display text-3xl tracking-tight text-[#1F3A5F]">All Orders</div>
+      </div>
+      <div class="flex items-center gap-x-2">
+        <div class="text-xs px-3 py-1 bg-white border border-slate-200 rounded-2xl text-slate-500 flex items-center gap-x-1.5">
+          <i class="fa-solid fa-sync fa-sm"></i>
+          <span>Live from Pace • 6 orders</span>
+        </div>
+        <button onclick="simulateRefresh()" 
+                class="text-sm flex items-center gap-x-2 px-4 h-9 bg-white hover:bg-slate-50 border border-slate-200 rounded-2xl font-medium">
+          <i class="fa-solid fa-sync text-xs"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Smart Search + Filters -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-4 mb-4">
+      <div class="flex flex-col md:flex-row gap-3 items-center">
+        <div class="flex-1 relative">
+          <i class="fa-solid fa-search absolute left-4 top-3 text-slate-400"></i>
+          <input id="search-input" type="text" placeholder="Search orders by PO, job name, or status..." 
+                 onkeyup="filterOrders()"
+                 class="w-full border border-slate-200 focus:border-[#0D9488] pl-10 pr-4 py-2.5 text-sm rounded-2xl outline-none">
+        </div>
+        <div class="flex items-center gap-x-2 text-sm">
+          <select id="status-filter" onchange="filterOrders()" class="border border-slate-200 rounded-2xl px-3 h-10 text-sm focus:border-[#0D9488]">
+            <option value="">All statuses</option>
+            <option value="In Production">In Production</option>
+            <option value="Proofing">Proofing</option>
+            <option value="Approved">Approved</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+          <button onclick="clearFilters()" class="px-3 h-10 text-sm text-slate-500 hover:text-slate-700">Clear</button>
+        </div>
+      </div>
+      <div id="search-hint" class="mt-2 text-xs text-emerald-600 hidden">Showing <span id="result-count"></span> matching orders</div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b bg-slate-50 text-left">
+            <th class="py-3 pl-6 font-medium text-slate-500 text-xs w-28">PO #</th>
+            <th class="py-3 font-medium text-slate-500 text-xs">Job</th>
+            <th class="py-3 font-medium text-slate-500 text-xs w-36">Status</th>
+            <th class="py-3 font-medium text-slate-500 text-xs text-right w-24">Value</th>
+            <th class="py-3 font-medium text-slate-500 text-xs w-28">Due Date</th>
+            <th class="py-3 pr-6 font-medium text-slate-500 text-xs text-center w-20">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="orders-tbody" class="divide-y">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-3 flex justify-center">
+      <div class="text-xs pace-note flex items-center gap-x-2">
+        <i class="fa-solid fa-link"></i>
+        <span>All data is live from your Pace production system. Changes made in Proofs or Invoices update these records.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div id="order-modal" onclick="if (event.target.id === 'order-modal') hideOrderModal()" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
+    <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b flex items-center justify-between">
+        <div>
+          <div id="modal-po" class="font-semibold text-lg"></div>
+          <div id="modal-title" class="text-sm text-slate-600"></div>
+        </div>
+        <div class="flex items-center gap-x-3">
+          <div id="modal-status-pill" class="status-pill"></div>
+          <button onclick="hideOrderModal()" class="text-2xl leading-none text-slate-400 hover:text-slate-600 px-1">×</button>
+        </div>
+      </div>
+
+      <div class="p-6 grid md:grid-cols-5 gap-x-7 gap-y-6 text-sm">
+        <!-- Left: details -->
+        <div class="md:col-span-3 space-y-5">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-medium mb-1">ORDER DETAILS</div>
+            <div class="grid grid-cols-2 gap-y-2 text-[13px]">
+              <div class="text-slate-500">Quantity</div><div id="modal-qty" class="font-medium tabular-nums"></div>
+              <div class="text-slate-500">Value</div><div id="modal-value" class="font-medium tabular-nums"></div>
+              <div class="text-slate-500">Ordered</div><div id="modal-ordered" class="font-medium"></div>
+              <div class="text-slate-500">Target In-Hand</div><div id="modal-due" class="font-medium"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-medium mb-1">ITEMS</div>
+            <div id="modal-items" class="text-slate-600 leading-snug"></div>
+          </div>
+
+          <div id="modal-tracking-wrap" class="hidden">
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-medium mb-1">TRACKING</div>
+            <div class="font-mono text-sm bg-slate-100 px-3 py-1 rounded-xl inline-block" id="modal-tracking"></div>
+            <button onclick="copyTracking()" class="ml-2 text-xs text-[#0D9488]">Copy</button>
+          </div>
+        </div>
+
+        <!-- Right: Timeline -->
+        <div class="md:col-span-2">
+          <div class="text-xs uppercase tracking-wider text-slate-400 font-medium mb-2">PRODUCTION TIMELINE (from Pace)</div>
+          <div id="modal-timeline" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 flex items-center justify-between border-t">
+        <div class="text-xs text-slate-500">This view is read-only. Production updates flow from Pace in real time.</div>
+        <div class="flex gap-x-2">
+          <button onclick="requestUpdate()" class="text-sm px-4 h-9 rounded-2xl border border-slate-300 hover:bg-white">Request update from team</button>
+          <button onclick="hideOrderModal()" class="text-sm px-5 h-9 rounded-2xl bg-[#1F3A5F] text-white">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== MOCK + STATE (duplicated for standalone) ====================
+    const MOCK = {
+      orders: [
+        { id: 'PO-28491', title: 'Q2 Retail Window Displays', status: 'In Production', quantity: 1850, value: 8420, orderDate: '2026-02-12', dueDate: '2026-03-05', shipDate: '2026-02-28', items: 'Window clings (qty 920) + Counter cards (qty 480) + A-frames (qty 450)', timeline: [ { step: 'Order Received', date: 'Feb 12', complete: true }, { step: 'Proof Approved', date: 'Feb 14', complete: true }, { step: 'Production Started', date: 'Feb 18', complete: true }, { step: 'Printed', date: 'Feb 26', complete: true }, { step: 'Shipped', date: '—', complete: false }, { step: 'Delivered', date: '—', complete: false } ], tracking: null, proofId: null },
+        { id: 'PO-28512', title: 'Trade Show Booth Graphics - Atlanta Expo', status: 'Proofing', quantity: 68, value: 12480, orderDate: '2026-02-20', dueDate: '2026-03-12', shipDate: '2026-03-10', items: '10×20 Backdrop + 4 Sidewalls + 12 Counter Signs + Vinyl Graphics', timeline: [ { step: 'Order Received', date: 'Feb 20', complete: true }, { step: 'Proof Ready', date: 'Feb 24', complete: true }, { step: 'Production', date: '—', complete: false }, { step: 'Shipped', date: '—', complete: false } ], tracking: null, proofId: 'PRF-410' },
+        { id: 'PO-28455', title: 'Spring Direct Mail — Member Acquisition', status: 'Shipped', quantity: 24800, value: 3150, orderDate: '2026-02-03', dueDate: '2026-02-24', shipDate: '2026-02-21', items: 'Variable data postcards (24,800) + BREs + Outer envelopes', timeline: [ { step: 'Order Received', date: 'Feb 3', complete: true }, { step: 'Proof Approved', date: 'Feb 5', complete: true }, { step: 'Production Started', date: 'Feb 10', complete: true }, { step: 'Printed', date: 'Feb 18', complete: true }, { step: 'Shipped', date: 'Feb 21', complete: true }, { step: 'Delivered', date: 'Feb 24', complete: false } ], tracking: '1Z9A4F8W0293847123', proofId: null },
+        { id: 'PO-28302', title: 'New Hire Onboarding Kits — Q1', status: 'Delivered', quantity: 47, value: 2890, orderDate: '2026-01-14', dueDate: '2026-02-04', shipDate: '2026-01-30', items: 'Branded folders, notebooks, drinkware, apparel (S/M/L), welcome cards', timeline: [ { step: 'Order Received', date: 'Jan 14', complete: true }, { step: 'Proof Approved', date: 'Jan 16', complete: true }, { step: 'Kitted', date: 'Jan 27', complete: true }, { step: 'Shipped', date: 'Jan 30', complete: true }, { step: 'Delivered', date: 'Feb 4', complete: true } ], tracking: '9405511899223812345678', proofId: null },
+        { id: 'PO-28402', title: 'Store Signage Refresh — 42 Locations', status: 'Approved', quantity: 1260, value: 6740, orderDate: '2026-02-08', dueDate: '2026-03-01', shipDate: '2026-02-27', items: 'Exterior signs (42) + Interior posters (210) + Menu boards (84)', timeline: [ { step: 'Order Received', date: 'Feb 8', complete: true }, { step: 'Proof Approved', date: 'Feb 17', complete: true }, { step: 'Production Started', date: 'Feb 19', complete: true }, { step: 'Printed', date: '—', complete: false }, { step: 'Shipped', date: '—', complete: false } ], tracking: null, proofId: 'PRF-407' },
+        { id: 'PO-28540', title: 'Promotional Drinkware — Summer Promo', status: 'In Production', quantity: 3200, value: 4680, orderDate: '2026-02-18', dueDate: '2026-03-14', shipDate: '2026-03-09', items: 'Insulated tumblers (qty 2,000) + Travel mugs (qty 1,200) — full color', timeline: [ { step: 'Order Received', date: 'Feb 18', complete: true }, { step: 'Proof Approved', date: 'Feb 20', complete: true }, { step: 'Production Started', date: 'Feb 25', complete: true }, { step: 'Shipped', date: '—', complete: false } ], tracking: null, proofId: null }
+      ]
+    };
+
+    function isLoggedIn() { return localStorage.getItem('drummond_logged_in') === 'true'; }
+    function logout() { localStorage.removeItem('drummond_logged_in'); localStorage.removeItem('drummond_user_email'); window.location.href = 'portal.html'; }
+
+    function getProofActions() {
+      try { return JSON.parse(localStorage.getItem('drummond_proof_actions') || '{}'); } catch { return {}; }
+    }
+
+    // Apply any status overrides coming from proof approvals (demo only)
+    function getEffectiveOrders() {
+      const actions = getProofActions();
+      return MOCK.orders.map(order => {
+        const o = {...order};
+        // If a proof for this order was just approved, bump status to Approved if it was Proofing
+        if (order.proofId && actions[order.proofId] && actions[order.proofId].action === 'approved' && o.status === 'Proofing') {
+          o.status = 'Approved';
+        }
+        return o;
+      });
+    }
+
+    let currentOrders = [];
+
+    function renderOrders(filteredOrders) {
+      const tbody = document.getElementById('orders-tbody');
+      tbody.innerHTML = '';
+      currentOrders = filteredOrders;
+
+      if (filteredOrders.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="6" class="px-6 py-10 text-center text-slate-400">No orders match your search.</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+
+      filteredOrders.forEach(order => {
+        const tr = document.createElement('tr');
+        tr.className = 'order-row cursor-pointer';
+        tr.onclick = () => showOrderModal(order.id);
+
+        const statusClass = getStatusClass(order.status);
+
+        tr.innerHTML = `
+          <td class="pl-6 py-3 font-medium text-[#1F3A5F]">${order.id}</td>
+          <td class="py-3">
+            <div class="font-medium">${order.title}</div>
+            <div class="text-xs text-slate-500">${order.quantity.toLocaleString()} units</div>
+          </td>
+          <td class="py-3"><span class="status-pill ${statusClass}">${order.status}</span></td>
+          <td class="py-3 text-right font-medium tabular-nums">$${order.value.toLocaleString()}</td>
+          <td class="py-3 text-sm text-slate-600">${order.dueDate}</td>
+          <td class="py-3 pr-6 text-center">
+            <button onclick="event.stopImmediatePropagation(); showOrderModal('${order.id}')" 
+                    class="px-3 py-1 text-xs border border-slate-200 hover:bg-slate-50 rounded-xl">View</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getStatusClass(status) {
+      if (status === 'In Production') return 'status-in-production';
+      if (status === 'Shipped') return 'status-shipped';
+      if (status === 'Delivered') return 'status-delivered';
+      if (status === 'Proofing') return 'status-proofing';
+      return 'status-approved';
+    }
+
+    function filterOrders() {
+      const q = document.getElementById('search-input').value.toLowerCase().trim();
+      const status = document.getElementById('status-filter').value;
+      const hint = document.getElementById('search-hint');
+      const countEl = document.getElementById('result-count');
+
+      const all = getEffectiveOrders();
+
+      const filtered = all.filter(o => {
+        const matchesQ = !q || o.id.toLowerCase().includes(q) || o.title.toLowerCase().includes(q) || o.status.toLowerCase().includes(q);
+        const matchesStatus = !status || o.status === status;
+        return matchesQ && matchesStatus;
+      });
+
+      renderOrders(filtered);
+
+      if (q || status) {
+        hint.classList.remove('hidden');
+        countEl.textContent = filtered.length;
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    function clearFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('status-filter').value = '';
+      document.getElementById('search-hint').classList.add('hidden');
+      renderOrders(getEffectiveOrders());
+    }
+
+    // ==================== DETAIL MODAL ====================
+    let currentOrderId = null;
+
+    function showOrderModal(orderId) {
+      const order = getEffectiveOrders().find(o => o.id === orderId);
+      if (!order) return;
+
+      currentOrderId = orderId;
+
+      document.getElementById('modal-po').textContent = order.id;
+      document.getElementById('modal-title').textContent = order.title;
+      document.getElementById('modal-qty').textContent = order.quantity.toLocaleString();
+      document.getElementById('modal-value').textContent = '$' + order.value.toLocaleString();
+      document.getElementById('modal-ordered').textContent = order.orderDate;
+      document.getElementById('modal-due').textContent = order.dueDate;
+      document.getElementById('modal-items').textContent = order.items;
+
+      const statusPill = document.getElementById('modal-status-pill');
+      statusPill.textContent = order.status;
+      statusPill.className = `status-pill ${getStatusClass(order.status)}`;
+
+      // Timeline
+      const tl = document.getElementById('modal-timeline');
+      tl.innerHTML = '';
+      order.timeline.forEach((step, idx) => {
+        const div = document.createElement('div');
+        div.className = 'timeline-step flex gap-x-2';
+        const dot = step.complete 
+          ? `<div class="timeline-dot complete"><i class="fa-solid fa-check text-[9px]"></i></div>` 
+          : `<div class="timeline-dot pending"><i class="fa-solid fa-clock text-[9px]"></i></div>`;
+        div.innerHTML = `
+          ${dot}
+          <div class="flex-1 pb-1">
+            <div class="${step.complete ? 'text-slate-700' : 'text-slate-400'}">${step.step}</div>
+            <div class="text-xs ${step.complete ? 'text-emerald-600' : 'text-slate-400'}">${step.date}</div>
+          </div>
+        `;
+        tl.appendChild(div);
+      });
+
+      // Tracking
+      const trackWrap = document.getElementById('modal-tracking-wrap');
+      const trackEl = document.getElementById('modal-tracking');
+      if (order.tracking) {
+        trackWrap.classList.remove('hidden');
+        trackEl.textContent = order.tracking;
+      } else {
+        trackWrap.classList.add('hidden');
+      }
+
+      document.getElementById('order-modal').classList.remove('hidden');
+      document.getElementById('order-modal').classList.add('flex');
+    }
+
+    function hideOrderModal() {
+      const m = document.getElementById('order-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copyTracking() {
+      const order = getEffectiveOrders().find(o => o.id === currentOrderId);
+      if (!order || !order.tracking) return;
+      navigator.clipboard.writeText(order.tracking).then(() => {
+        const orig = event.currentTarget;
+        showToast('Tracking number copied');
+      });
+    }
+
+    function requestUpdate() {
+      const btns = document.querySelectorAll('#order-modal button');
+      showToast('Request sent to your production team. Alex will reply within 1 hour.');
+      setTimeout(hideOrderModal, 650);
+    }
+
+    function simulateRefresh() {
+      const tbody = document.getElementById('orders-tbody');
+      tbody.style.opacity = '0.4';
+      setTimeout(() => {
+        tbody.style.transition = 'opacity .2s';
+        tbody.style.opacity = '1';
+        renderOrders(getEffectiveOrders());
+        showToast('Orders refreshed from Pace');
+      }, 380);
+    }
+
+    function filterInitialFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const orderParam = params.get('order');
+      if (orderParam) {
+        // render first then open
+        setTimeout(() => {
+          const found = getEffectiveOrders().find(o => o.id === orderParam);
+          if (found) showOrderModal(orderParam);
+        }, 120);
+      }
+    }
+
+    function initOrders() {
+      if (!isLoggedIn()) {
+        window.location.href = 'portal.html';
+        return;
+      }
+
+      // Render full list
+      renderOrders(getEffectiveOrders());
+
+      // Keyboard search focus
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+          e.preventDefault();
+          document.getElementById('search-input').focus();
+        }
+      });
+
+      // Nice touch: pressing enter in search also filters (already on keyup)
+      filterInitialFromURL();
+
+      // Demo tip in console
+      console.log('%c[Drummond Orders] Smart search active. Try typing "PO-28" or "signage". Click rows for full timeline.', 'color:#64748b');
+    }
+
+    window.onload = initOrders;
+  </script>
+</body>
+</html>

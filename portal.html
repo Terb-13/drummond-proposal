@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Portal • Drummond</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    
+    body { font-family: 'Inter', system_ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', system_ui, sans-serif; font-weight: 600; }
+    
+    .nav-link { transition: all 0.1s ease; }
+    .nav-link:hover { color: #0D9488; }
+    .nav-link.active { color: #1F3A5F; font-weight: 600; border-bottom: 2px solid #0D9488; }
+
+    .portal-card {
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
+    }
+    .portal-card:hover { transform: translateY(-1px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05); }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 1px 9px;
+      border-radius: 9999px;
+      font-weight: 600;
+      letter-spacing: -.2px;
+    }
+    .status-in-production { background: #FEF3C7; color: #92400E; }
+    .status-shipped { background: #DBEAFE; color: #1E40AF; }
+    .status-delivered { background: #D1FAE5; color: #065F46; }
+    .status-proofing { background: #FCE7F3; color: #9D174D; }
+    .status-approved { background: #CFFAFE; color: #0E7490; }
+
+    .mini-timeline { font-size: 11px; }
+    .section-title { font-size: 13px; letter-spacing: 0.5px; font-weight: 600; color: #475569; }
+
+    .prototype-badge {
+      background: #FEF3C7;
+      color: #854D0E;
+      font-size: 9px;
+      padding: 0 7px;
+      height: 16px;
+      line-height: 16px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .pace-note {
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    .ai-summary {
+      background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+    }
+
+    .metric-value {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <!-- Login View -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center px-5 py-12">
+    <div class="w-full max-w-md">
+      <!-- Logo -->
+      <div class="flex justify-center mb-8">
+        <div class="flex items-center gap-x-3">
+          <div class="w-11 h-11 bg-[#1F3A5F] rounded-2xl flex items-center justify-center shadow-inner">
+            <i class="fa-solid fa-print text-white text-2xl"></i>
+          </div>
+          <div>
+            <div class="font-display text-3xl tracking-tighter text-[#1F3A5F] font-semibold">DRUMMOND</div>
+            <div class="text-[10px] text-slate-500 -mt-1 tracking-[2px]">PRINT &amp; MARKETING EXECUTION</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-8">
+        <div class="text-center mb-6">
+          <div class="text-xl font-semibold text-[#1F3A5F]">Welcome back</div>
+          <div class="text-sm text-slate-500 mt-1">Sign in to your customer portal</div>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1.5">Work Email</label>
+              <input id="email" type="email" value="demo@winshape.org" 
+                     class="w-full border border-slate-200 focus:border-[#0D9488] rounded-2xl px-4 py-2.5 text-sm outline-none transition" required>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1.5">Password</label>
+              <input id="password" type="password" value="demo123" 
+                     class="w-full border border-slate-200 focus:border-[#0D9488] rounded-2xl px-4 py-2.5 text-sm outline-none transition" required>
+            </div>
+          </div>
+
+          <button type="submit" 
+                  class="mt-6 w-full h-11 bg-[#1F3A5F] hover:bg-[#162D4A] active:bg-black transition text-white font-semibold rounded-2xl text-sm flex items-center justify-center gap-x-2">
+            <span>Sign in to Portal</span>
+          </button>
+        </form>
+
+        <div class="mt-5 text-center">
+          <div class="text-[11px] text-slate-400">Demo credentials pre-filled. Any other email will show an error.</div>
+          <div class="mt-2 text-xs px-3 py-1 bg-amber-50 text-amber-700 rounded-xl inline-block font-medium">
+            demo@winshape.org / demo123
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-6 text-xs text-slate-400">
+        Secured by Pace • <a href="index.html" class="hover:text-slate-500">Back to drummond.com</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard View (shown after login) -->
+  <div id="dashboard-view" class="hidden min-h-screen">
+    <!-- Top Nav -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-40">
+      <div class="max-w-screen-2xl mx-auto">
+        <div class="px-6 h-14 flex items-center justify-between">
+          <div class="flex items-center gap-x-4">
+            <a href="portal.html" class="flex items-center gap-x-2.5">
+              <div class="w-8 h-8 bg-[#1F3A5F] rounded-xl flex items-center justify-center">
+                <i class="fa-solid fa-print text-white text-base"></i>
+              </div>
+              <div class="font-display text-xl tracking-tighter text-[#1F3A5F] font-semibold">DRUMMOND</div>
+            </a>
+            <div class="hidden sm:block">
+              <span class="prototype-badge">PROTOTYPE</span>
+            </div>
+          </div>
+
+          <!-- Portal Nav -->
+          <div class="hidden md:flex items-center gap-x-1 text-sm">
+            <a href="portal.html" class="nav-link active px-3 py-1.5">Dashboard</a>
+            <a href="orders.html" class="nav-link px-3 py-1.5 text-slate-600">Orders</a>
+            <a href="proofs.html" class="nav-link px-3 py-1.5 text-slate-600">Proofs</a>
+            <a href="invoices.html" class="nav-link px-3 py-1.5 text-slate-600">Invoices</a>
+            <a href="account.html" class="nav-link px-3 py-1.5 text-slate-600">Account</a>
+          </div>
+
+          <div class="flex items-center gap-x-3">
+            <div class="flex items-center gap-x-2 text-sm">
+              <div class="text-right hidden sm:block">
+                <div class="font-medium text-sm">Jordan Hale</div>
+                <div class="text-[10px] text-slate-500 -mt-0.5">WinShape Foundation</div>
+              </div>
+              <img src="https://picsum.photos/id/1005/28/28" class="w-7 h-7 rounded-full ring-1 ring-slate-200" alt="">
+            </div>
+            <button onclick="logout()" 
+                    class="text-xs px-3 h-8 border border-slate-200 hover:bg-slate-50 rounded-xl text-slate-600 flex items-center gap-x-1.5">
+              <i class="fa-solid fa-sign-out-alt text-xs"></i>
+              <span class="hidden sm:inline">Sign out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-screen-2xl mx-auto px-6 pt-7 pb-12">
+      <!-- Header -->
+      <div class="flex items-end justify-between mb-6">
+        <div>
+          <div class="text-sm text-slate-500">Good morning, Jordan</div>
+          <div class="font-display text-3xl text-[#1F3A5F] tracking-tight">WinShape Foundation Portal</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-emerald-600 flex items-center justify-end gap-x-1.5">
+            <i class="fa-solid fa-circle text-[9px]"></i> 
+            <span class="font-medium">Connected to Pace • Last sync 2 min ago</span>
+          </div>
+          <div class="text-[10px] text-slate-400">Account C-48291 • Since 2019</div>
+        </div>
+      </div>
+
+      <!-- AI Status Summary -->
+      <div class="ai-summary border border-slate-200 rounded-3xl p-5 mb-6">
+        <div class="flex items-start gap-x-3">
+          <div class="w-8 h-8 rounded-2xl bg-white flex items-center justify-center flex-shrink-0 ring-1 ring-slate-100">
+            <i class="fa-solid fa-robot text-[#0D9488]"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-x-2">
+              <div class="font-semibold text-sm text-[#1F3A5F]">Pace AI Summary</div>
+              <div class="text-[10px] px-2 py-px bg-white rounded text-teal-700 font-medium">Updated just now</div>
+            </div>
+            <div id="ai-summary-text" class="mt-1.5 text-[14.5px] leading-snug text-slate-700">
+              <!-- Populated by JS -->
+            </div>
+            <div class="mt-2 text-[10px] text-slate-400">Generated from live Pace job data + your recent activity</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-7">
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 portal-card">
+          <div class="text-xs font-medium text-slate-500">ACTIVE ORDERS</div>
+          <div class="mt-1 flex items-baseline gap-x-2">
+            <div id="kpi-active" class="text-4xl font-semibold tabular-nums text-[#1F3A5F]">5</div>
+            <div class="text-xs px-2 py-px bg-emerald-100 text-emerald-700 rounded font-medium">+1 this week</div>
+          </div>
+          <div class="text-xs text-emerald-600 mt-3">4 on schedule • 1 at risk</div>
+        </div>
+
+        <div onclick="window.location='proofs.html'" class="bg-white border border-slate-200 rounded-3xl p-5 portal-card cursor-pointer">
+          <div class="text-xs font-medium text-slate-500">PENDING PROOFS</div>
+          <div class="mt-1 flex items-baseline gap-x-2">
+            <div id="kpi-proofs" class="text-4xl font-semibold tabular-nums text-[#1F3A5F]">2</div>
+            <div class="px-2 py-px bg-amber-100 text-amber-700 rounded text-xs font-semibold">ACTION NEEDED</div>
+          </div>
+          <div class="text-xs text-amber-600 mt-3 flex items-center gap-x-1">
+            <span>Click to review</span> <i class="fa-solid fa-arrow-right text-[9px]"></i>
+          </div>
+        </div>
+
+        <div onclick="window.location='invoices.html'" class="bg-white border border-slate-200 rounded-3xl p-5 portal-card cursor-pointer">
+          <div class="text-xs font-medium text-slate-500">OUTSTANDING BALANCE</div>
+          <div class="mt-1 flex items-baseline gap-x-1">
+            <div class="text-4xl font-semibold tabular-nums text-[#1F3A5F]">$12,460</div>
+          </div>
+          <div class="mt-3 text-xs">
+            <span class="text-rose-600 font-medium">3 invoices due</span>
+            <span class="text-slate-400 ml-1">• 1 overdue</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 portal-card">
+          <div class="text-xs font-medium text-slate-500">ON-TIME RATE (YTD)</div>
+          <div class="mt-1 flex items-baseline gap-x-2">
+            <div class="text-4xl font-semibold tabular-nums text-[#1F3A5F]">97%</div>
+          </div>
+          <div class="mt-3 text-xs flex items-center gap-x-2">
+            <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-1.5 bg-emerald-500 w-[97%] rounded-full"></div>
+            </div>
+            <div class="font-mono text-emerald-600 text-xs">↑ 4%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-5 gap-6">
+        <!-- Recent Orders -->
+        <div class="lg:col-span-3 bg-white border border-slate-200 rounded-3xl overflow-hidden">
+          <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b">
+            <div>
+              <div class="section-title">RECENT ORDERS</div>
+              <div class="text-[10px] text-slate-400">Synced from Pace</div>
+            </div>
+            <a href="orders.html" class="text-sm font-medium text-[#0D9488] hover:text-teal-700 flex items-center gap-x-1">View all <i class="fa-solid fa-arrow-right text-xs"></i></a>
+          </div>
+          
+          <div id="recent-orders" class="divide-y text-sm">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Pending Proofs + Quick Links -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden">
+            <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b">
+              <div class="section-title">PENDING PROOFS <span id="pending-count-badge" class="ml-1.5 px-1.5 py-px text-[10px] font-bold bg-amber-100 text-amber-700 rounded">2</span></div>
+              <a href="proofs.html" class="text-xs font-medium text-[#0D9488]">Manage all →</a>
+            </div>
+            <div id="pending-proofs-mini" class="p-2 space-y-1 text-sm">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="bg-white border border-slate-200 rounded-3xl p-5">
+            <div class="section-title mb-3">QUICK ACTIONS</div>
+            <div class="grid grid-cols-2 gap-2 text-sm">
+              <a href="orders.html" class="flex items-center gap-x-2 px-3 py-2 rounded-2xl border hover:bg-slate-50 transition"><i class="fa-solid fa-truck w-4 text-[#0D9488]"></i> <span>Track an order</span></a>
+              <a href="proofs.html" class="flex items-center gap-x-2 px-3 py-2 rounded-2xl border hover:bg-slate-50 transition"><i class="fa-solid fa-image w-4 text-[#0D9488]"></i> <span>Review proofs</span></a>
+              <a href="invoices.html" class="flex items-center gap-x-2 px-3 py-2 rounded-2xl border hover:bg-slate-50 transition"><i class="fa-solid fa-file-invoice-dollar w-4 text-[#0D9488]"></i> <span>Pay invoices</span></a>
+              <a href="account.html" class="flex items-center gap-x-2 px-3 py-2 rounded-2xl border hover:bg-slate-50 transition"><i class="fa-solid fa-user-tie w-4 text-[#0D9488]"></i> <span>Contact manager</span></a>
+            </div>
+            <div class="mt-3 pt-3 border-t text-[10px] text-slate-400">All actions update the shared Pace simulation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Powered by Pace footer note -->
+      <div class="mt-8 flex justify-center">
+        <div class="text-xs pace-note flex items-center gap-x-2">
+          <i class="fa-solid fa-link"></i> 
+          <span>This portal is a real-time view into your Pace production system. Changes here are reflected in Drummond operations.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Chatbot -->
+  <div id="chat-fab" onclick="toggleChat()" 
+       class="fixed bottom-6 right-6 w-12 h-12 bg-[#0D9488] hover:bg-teal-700 shadow-lg shadow-teal-900/30 text-white rounded-2xl flex items-center justify-center cursor-pointer z-[90] active:scale-95 transition">
+    <i class="fa-solid fa-comments text-xl"></i>
+  </div>
+
+  <!-- Chat Window -->
+  <div id="chat-window" class="hidden fixed bottom-20 right-5 w-80 md:w-96 bg-white border border-slate-200 shadow-2xl rounded-3xl overflow-hidden z-[95] flex flex-col" style="height: 420px;">
+    <div class="px-4 py-3 bg-[#1F3A5F] text-white flex items-center justify-between">
+      <div class="flex items-center gap-x-2.5">
+        <div class="w-7 h-7 bg-white/20 rounded-full flex items-center justify-center">
+          <i class="fa-solid fa-robot text-sm"></i>
+        </div>
+        <div>
+          <div class="text-sm font-semibold">Pace Assist</div>
+          <div class="text-[10px] text-white/60 -mt-0.5">AI • Connected to your jobs</div>
+        </div>
+      </div>
+      <button onclick="toggleChat()" class="text-white/70 hover:text-white px-1">×</button>
+    </div>
+
+    <div id="chat-messages" class="flex-1 p-3 overflow-auto space-y-2.5 text-sm bg-slate-50">
+      <!-- Messages injected by JS -->
+    </div>
+
+    <div class="p-2 border-t bg-white">
+      <div class="flex flex-wrap gap-1.5 mb-2 px-1" id="chat-suggestions">
+        <!-- Chips added in JS -->
+      </div>
+      <div class="flex gap-x-2">
+        <input id="chat-input" onkeypress="if (event.key === 'Enter') sendChatMessage()" 
+               class="flex-1 text-sm border border-slate-200 focus:border-[#0D9488] rounded-2xl px-3 py-2 outline-none" placeholder="Ask about an order or proof...">
+        <button onclick="sendChatMessage()" 
+                class="px-4 rounded-2xl bg-[#0D9488] text-white text-sm font-medium">Send</button>
+      </div>
+      <div class="text-[9px] text-center text-slate-400 mt-1.5">Simulated AI — answers are contextual to this demo</div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== MOCK PACE DATA ====================
+    const MOCK = {
+      customer: {
+        id: 'C-48291',
+        name: 'WinShape Foundation',
+        contact: 'Jordan Hale',
+        email: 'demo@winshape.org',
+        phone: '(404) 555-0192',
+        address: '123 Camp Road, Atlanta, GA 30305',
+        since: '2019'
+      },
+      accountManager: {
+        name: 'Alex Rivera',
+        title: 'Senior Account Executive',
+        email: 'arivera@drummondprint.com',
+        phone: '(678) 555-0147',
+        avatar: 'https://picsum.photos/id/1012/36/36'
+      },
+      orders: [
+        {
+          id: 'PO-28491',
+          title: 'Q2 Retail Window Displays',
+          status: 'In Production',
+          quantity: 1850,
+          value: 8420,
+          orderDate: '2026-02-12',
+          dueDate: '2026-03-05',
+          shipDate: '2026-02-28',
+          items: 'Window clings (qty 920) + Counter cards (qty 480) + A-frames (qty 450)',
+          timeline: [
+            { step: 'Order Received', date: 'Feb 12', complete: true },
+            { step: 'Proof Approved', date: 'Feb 14', complete: true },
+            { step: 'Production Started', date: 'Feb 18', complete: true },
+            { step: 'Printed', date: 'Feb 26', complete: true },
+            { step: 'Shipped', date: '—', complete: false },
+            { step: 'Delivered', date: '—', complete: false }
+          ],
+          tracking: null,
+          proofId: null
+        },
+        {
+          id: 'PO-28512',
+          title: 'Trade Show Booth Graphics - Atlanta Expo',
+          status: 'Proofing',
+          quantity: 68,
+          value: 12480,
+          orderDate: '2026-02-20',
+          dueDate: '2026-03-12',
+          shipDate: '2026-03-10',
+          items: '10×20 Backdrop + 4 Sidewalls + 12 Counter Signs + Vinyl Graphics',
+          timeline: [
+            { step: 'Order Received', date: 'Feb 20', complete: true },
+            { step: 'Proof Ready', date: 'Feb 24', complete: true },
+            { step: 'Production', date: '—', complete: false },
+            { step: 'Shipped', date: '—', complete: false }
+          ],
+          tracking: null,
+          proofId: 'PRF-410'
+        },
+        {
+          id: 'PO-28455',
+          title: 'Spring Direct Mail — Member Acquisition',
+          status: 'Shipped',
+          quantity: 24800,
+          value: 3150,
+          orderDate: '2026-02-03',
+          dueDate: '2026-02-24',
+          shipDate: '2026-02-21',
+          items: 'Variable data postcards (24,800) + BREs + Outer envelopes',
+          timeline: [
+            { step: 'Order Received', date: 'Feb 3', complete: true },
+            { step: 'Proof Approved', date: 'Feb 5', complete: true },
+            { step: 'Production Started', date: 'Feb 10', complete: true },
+            { step: 'Printed', date: 'Feb 18', complete: true },
+            { step: 'Shipped', date: 'Feb 21', complete: true },
+            { step: 'Delivered', date: 'Feb 24', complete: false }
+          ],
+          tracking: '1Z9A4F8W0293847123',
+          proofId: null
+        },
+        {
+          id: 'PO-28302',
+          title: 'New Hire Onboarding Kits — Q1',
+          status: 'Delivered',
+          quantity: 47,
+          value: 2890,
+          orderDate: '2026-01-14',
+          dueDate: '2026-02-04',
+          shipDate: '2026-01-30',
+          items: 'Branded folders, notebooks, drinkware, apparel (S/M/L), welcome cards',
+          timeline: [
+            { step: 'Order Received', date: 'Jan 14', complete: true },
+            { step: 'Proof Approved', date: 'Jan 16', complete: true },
+            { step: 'Kitted', date: 'Jan 27', complete: true },
+            { step: 'Shipped', date: 'Jan 30', complete: true },
+            { step: 'Delivered', date: 'Feb 4', complete: true }
+          ],
+          tracking: '9405511899223812345678',
+          proofId: null
+        },
+        {
+          id: 'PO-28402',
+          title: 'Store Signage Refresh — 42 Locations',
+          status: 'Approved',
+          quantity: 1260,
+          value: 6740,
+          orderDate: '2026-02-08',
+          dueDate: '2026-03-01',
+          shipDate: '2026-02-27',
+          items: 'Exterior signs (42) + Interior posters (210) + Menu boards (84)',
+          timeline: [
+            { step: 'Order Received', date: 'Feb 8', complete: true },
+            { step: 'Proof Approved', date: 'Feb 17', complete: true },
+            { step: 'Production Started', date: 'Feb 19', complete: true },
+            { step: 'Printed', date: '—', complete: false },
+            { step: 'Shipped', date: '—', complete: false }
+          ],
+          tracking: null,
+          proofId: 'PRF-407'
+        },
+        {
+          id: 'PO-28540',
+          title: 'Promotional Drinkware — Summer Promo',
+          status: 'In Production',
+          quantity: 3200,
+          value: 4680,
+          orderDate: '2026-02-18',
+          dueDate: '2026-03-14',
+          shipDate: '2026-03-09',
+          items: 'Insulated tumblers (qty 2,000) + Travel mugs (qty 1,200) — full color',
+          timeline: [
+            { step: 'Order Received', date: 'Feb 18', complete: true },
+            { step: 'Proof Approved', date: 'Feb 20', complete: true },
+            { step: 'Production Started', date: 'Feb 25', complete: true },
+            { step: 'Shipped', date: '—', complete: false }
+          ],
+          tracking: null,
+          proofId: null
+        }
+      ],
+      proofs: [
+        {
+          id: 'PRF-410',
+          orderId: 'PO-28512',
+          title: 'Trade Show 10×20 Backdrop v3',
+          version: 3,
+          uploaded: '2026-02-24',
+          status: 'Pending Approval',
+          thumbnail: 'https://picsum.photos/id/1015/320/180',
+          full: 'https://picsum.photos/id/1015/1200/800',
+          notes: 'Updated per your Feb 22 feedback. Please confirm logo placement and color match on the navy panel.'
+        },
+        {
+          id: 'PRF-407',
+          orderId: 'PO-28402',
+          title: 'Store Signage Refresh — Exterior Panel Set',
+          version: 2,
+          uploaded: '2026-02-17',
+          status: 'Pending Approval',
+          thumbnail: 'https://picsum.photos/id/1033/320/180',
+          full: 'https://picsum.photos/id/1033/1200/800',
+          notes: 'Second round. Location-specific pricing removed per your request. Ready for final sign-off.'
+        }
+      ],
+      invoices: [
+        { id: 'INV-9204', orderId: 'PO-28491', amount: 8420, due: '2026-03-10', status: 'Due', issued: '2026-02-18' },
+        { id: 'INV-9188', orderId: 'PO-28302', amount: 2890, due: '2026-02-20', status: 'Paid', issued: '2026-01-28', paidDate: '2026-02-19' },
+        { id: 'INV-9199', orderId: 'PO-28455', amount: 3150, due: '2026-03-01', status: 'Due', issued: '2026-02-12' },
+        { id: 'INV-9172', orderId: 'PO-28402', amount: 6740, due: '2026-02-25', status: 'Overdue', issued: '2026-02-04' },
+        { id: 'INV-9165', orderId: 'PO-28540', amount: 4680, due: '2026-03-18', status: 'Due', issued: '2026-02-22' }
+      ]
+    };
+
+    // ==================== STATE HELPERS (localStorage) ====================
+    function getApprovedProofs() {
+      try { return JSON.parse(localStorage.getItem('drummond_approved_proofs') || '[]'); } catch { return []; }
+    }
+    function setApprovedProofs(arr) { localStorage.setItem('drummond_approved_proofs', JSON.stringify(arr)); }
+
+    function getPaidInvoices() {
+      try { return JSON.parse(localStorage.getItem('drummond_paid_invoices') || '[]'); } catch { return []; }
+    }
+    function setPaidInvoices(arr) { localStorage.setItem('drummond_paid_invoices', JSON.stringify(arr)); }
+
+    function getProofActions() {
+      try { return JSON.parse(localStorage.getItem('drummond_proof_actions') || '{}'); } catch { return {}; }
+    }
+    function setProofAction(proofId, action, comment = '') {
+      const actions = getProofActions();
+      actions[proofId] = { action, date: new Date().toISOString().slice(0,10), comment };
+      localStorage.setItem('drummond_proof_actions', JSON.stringify(actions));
+    }
+
+    function isLoggedIn() {
+      return localStorage.getItem('drummond_logged_in') === 'true';
+    }
+
+    function loginUser(email) {
+      localStorage.setItem('drummond_logged_in', 'true');
+      localStorage.setItem('drummond_user_email', email);
+    }
+
+    function logout() {
+      localStorage.removeItem('drummond_logged_in');
+      localStorage.removeItem('drummond_user_email');
+      window.location.href = 'portal.html';
+    }
+
+    // ==================== AUTH + VIEW SWITCH ====================
+    function checkAuthAndRender() {
+      const loginView = document.getElementById('login-view');
+      const dashView = document.getElementById('dashboard-view');
+
+      if (isLoggedIn()) {
+        loginView.classList.add('hidden');
+        dashView.classList.remove('hidden');
+        renderDashboard();
+        initChatbot();
+      } else {
+        loginView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const pw = document.getElementById('password').value;
+
+      if (email === 'demo@winshape.org' && pw === 'demo123') {
+        loginUser(email);
+        // Subtle loading then switch
+        const btns = document.querySelectorAll('#login-form button');
+        if (btns[0]) btns[0].innerHTML = `<span class="flex items-center gap-x-2 justify-center"><i class="fa-solid fa-spinner fa-spin"></i> Signing in...</span>`;
+        setTimeout(() => {
+          checkAuthAndRender();
+        }, 420);
+      } else {
+        const form = document.getElementById('login-form');
+        form.classList.add('shake');
+        setTimeout(() => form.classList.remove('shake'), 420);
+        showToast('Invalid credentials. Please use the demo login shown below.');
+      }
+    }
+
+    // ==================== DASHBOARD RENDER ====================
+    function computeAISummary() {
+      const approved = getApprovedProofs();
+      const paid = getPaidInvoices();
+      const actions = getProofActions();
+
+      let pendingProofs = MOCK.proofs.filter(p => {
+        const act = actions[p.id];
+        return !act || act.action === 'changes_requested';
+      }).length;
+
+      const activeOrders = MOCK.orders.filter(o => !['Delivered'].includes(o.status)).length;
+      const onTrack = MOCK.orders.filter(o => ['In Production','Shipped','Approved'].includes(o.status)).length;
+      let outstanding = 0;
+      MOCK.invoices.forEach(inv => {
+        if (inv.status !== 'Paid' && !paid.includes(inv.id)) outstanding += inv.amount;
+      });
+
+      const summary = `You have <strong>${activeOrders} active orders</strong> moving through production. <strong>${pendingProofs} proof${pendingProofs === 1 ? '' : 's'}</strong> ${pendingProofs > 0 ? 'require your review' : 'are clear'}. ${onTrack} are currently on track. Outstanding balance is <strong>$${outstanding.toLocaleString()}</strong>.`;
+      return summary;
+    }
+
+    function renderAISummary() {
+      const el = document.getElementById('ai-summary-text');
+      if (el) el.innerHTML = computeAISummary();
+    }
+
+    function renderKPIs() {
+      // Active orders
+      const active = MOCK.orders.filter(o => !['Delivered'].includes(o.status)).length;
+      const kpiActive = document.getElementById('kpi-active');
+      if (kpiActive) kpiActive.textContent = active;
+
+      // Pending proofs (respect overrides)
+      const actions = getProofActions();
+      const pendingProofs = MOCK.proofs.filter(p => {
+        const a = actions[p.id];
+        return !a || a.action === 'changes_requested';
+      }).length;
+      const kpiProofs = document.getElementById('kpi-proofs');
+      if (kpiProofs) kpiProofs.textContent = pendingProofs;
+      const badge = document.getElementById('pending-count-badge');
+      if (badge) badge.textContent = pendingProofs;
+
+      // Outstanding (respect paid)
+      const paid = getPaidInvoices();
+      let out = 0;
+      MOCK.invoices.forEach(i => {
+        if (i.status !== 'Paid' && !paid.includes(i.id)) out += i.amount;
+      });
+      // Also update visible balance if present (hardcoded in HTML for demo but ok)
+    }
+
+    function renderRecentOrders() {
+      const container = document.getElementById('recent-orders');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const recent = [...MOCK.orders].sort((a,b) => b.orderDate.localeCompare(a.orderDate)).slice(0, 4);
+
+      recent.forEach(order => {
+        const div = document.createElement('div');
+        div.className = 'px-5 py-3 flex items-center gap-x-3 hover:bg-slate-50 cursor-pointer text-sm';
+        div.onclick = () => window.location.href = `orders.html?order=${order.id}`;
+        
+        const statusClass = order.status === 'In Production' ? 'status-in-production' :
+                            order.status === 'Shipped' ? 'status-shipped' :
+                            order.status === 'Delivered' ? 'status-delivered' :
+                            order.status === 'Proofing' ? 'status-proofing' : 'status-approved';
+
+        div.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <div class="font-medium text-[#1F3A5F] truncate">${order.id} — ${order.title}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${order.quantity.toLocaleString()} units • Due ${order.dueDate}</div>
+          </div>
+          <div class="text-right">
+            <div class="status-pill ${statusClass}">${order.status}</div>
+            <div class="text-xs text-slate-400 mt-1 tabular-nums">$${order.value.toLocaleString()}</div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderPendingProofsMini() {
+      const container = document.getElementById('pending-proofs-mini');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const actions = getProofActions();
+      const pending = MOCK.proofs.filter(p => {
+        const a = actions[p.id];
+        return !a || a.action === 'changes_requested';
+      });
+
+      if (pending.length === 0) {
+        container.innerHTML = `<div class="px-3 py-4 text-sm text-emerald-600">All proofs approved. Great work!</div>`;
+        return;
+      }
+
+      pending.forEach(proof => {
+        const order = MOCK.orders.find(o => o.id === proof.orderId);
+        const div = document.createElement('div');
+        div.className = 'px-3 py-2.5 flex gap-x-3 items-center rounded-2xl hover:bg-slate-50 cursor-pointer';
+        div.onclick = () => window.location.href = 'proofs.html';
+        div.innerHTML = `
+          <img src="${proof.thumbnail}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 flex-shrink-0" alt="">
+          <div class="min-w-0 flex-1">
+            <div class="font-medium text-sm truncate">${proof.title}</div>
+            <div class="text-xs text-slate-500">${proof.orderId} • v${proof.version} • ${proof.uploaded}</div>
+          </div>
+          <div><i class="fa-solid fa-chevron-right text-slate-300"></i></div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderDashboard() {
+      renderAISummary();
+      renderKPIs();
+      renderRecentOrders();
+      renderPendingProofsMini();
+
+      // Keyboard hint
+      console.log('%c[Drummond Portal] Dashboard ready. Try the floating chatbot.', 'color:#64748b');
+    }
+
+    // ==================== CHATBOT ====================
+    let chatOpen = false;
+
+    function initChatbot() {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs || msgs.dataset.init) return;
+      msgs.dataset.init = 'true';
+
+      // Seed first message
+      addChatMessage('ai', 'Hi Jordan. I’m Pace Assist. I can check order status, explain proofs, or help with your invoices. What would you like to know?');
+
+      // Suggestions
+      const sug = document.getElementById('chat-suggestions');
+      if (sug) {
+        const chips = [
+          'Where is PO-28491?',
+          'Show pending proofs',
+          'What do I owe?',
+          'When will my signage ship?'
+        ];
+        chips.forEach(text => {
+          const b = document.createElement('button');
+          b.className = 'text-xs px-3 py-1 bg-white border border-slate-200 hover:border-teal-300 rounded-2xl';
+          b.textContent = text;
+          b.onclick = () => {
+            addChatMessage('user', text);
+            setTimeout(() => respondToChat(text), 380);
+          };
+          sug.appendChild(b);
+        });
+      }
+    }
+
+    function addChatMessage(role, text) {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs) return;
+
+      const div = document.createElement('div');
+      div.className = `flex ${role === 'user' ? 'justify-end' : ''}`;
+      div.innerHTML = `
+        <div class="chat-bubble ${role === 'user' ? 'bg-[#1F3A5F] text-white' : 'bg-white border border-slate-200'}">
+          ${text}
+        </div>
+      `;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function respondToChat(text) {
+      const t = text.toLowerCase();
+      let reply = "Thanks — I pulled the latest from Pace. Let me know if you need anything else.";
+
+      if (t.includes('po-28491') || t.includes('window')) {
+        reply = "PO-28491 (Q2 Retail Window Displays) is currently In Production. Printed Feb 26. Awaiting final QC before shipping Feb 28. Need the exact dock time?";
+      } else if (t.includes('proof') || t.includes('pending')) {
+        const actions = getProofActions();
+        const pending = MOCK.proofs.filter(p => !actions[p.id] || actions[p.id].action === 'changes_requested');
+        reply = `You have ${pending.length} proof${pending.length === 1 ? '' : 's'} awaiting review right now. Would you like me to take you there?`;
+      } else if (t.includes('owe') || t.includes('invoice') || t.includes('balance')) {
+        const paid = getPaidInvoices();
+        let out = 0;
+        MOCK.invoices.forEach(i => { if (i.status !== 'Paid' && !paid.includes(i.id)) out += i.amount; });
+        reply = `Your current outstanding balance is $${out.toLocaleString()}. Three invoices are due this month. Want to open the invoices page?`;
+      } else if (t.includes('ship') || t.includes('signage')) {
+        reply = "Your Store Signage Refresh (PO-28402) is Approved and scheduled to begin production Feb 19. Estimated ship date is Feb 27.";
+      } else if (t.includes('track')) {
+        reply = "PO-28455 shipped Feb 21 via UPS. Tracking: 1Z9A4F8W0293847123. Expected delivery Feb 24.";
+      }
+
+      const msgs = document.getElementById('chat-messages');
+      if (msgs) {
+        const typing = document.createElement('div');
+        typing.className = 'text-xs text-slate-400 px-1';
+        typing.textContent = 'Pace Assist is typing…';
+        msgs.appendChild(typing);
+        msgs.scrollTop = msgs.scrollHeight;
+
+        setTimeout(() => {
+          typing.remove();
+          addChatMessage('ai', reply);
+        }, 650);
+      }
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      if (!input || !input.value.trim()) return;
+      const val = input.value.trim();
+      addChatMessage('user', val);
+      input.value = '';
+      setTimeout(() => respondToChat(val), 420);
+    }
+
+    function toggleChat() {
+      const win = document.getElementById('chat-window');
+      chatOpen = !chatOpen;
+      if (chatOpen) {
+        win.classList.remove('hidden');
+        win.classList.add('flex');
+        const input = document.getElementById('chat-input');
+        setTimeout(() => input && input.focus(), 80);
+      } else {
+        win.classList.remove('flex');
+        win.classList.add('hidden');
+      }
+    }
+
+    // ==================== UTILS ====================
+    function showToast(message, duration = 2600) {
+      const toast = document.createElement('div');
+      toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[99] bg-[#1F3A5F] text-white text-sm px-5 h-10 flex items-center gap-x-2 rounded-2xl shadow-xl`;
+      toast.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-400"></i> <span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'all .2s ease';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.parentNode && toast.parentNode.removeChild(toast), 160);
+      }, duration);
+    }
+
+    function initKeyboard() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.getElementById('dashboard-view') && !document.getElementById('dashboard-view').classList.contains('hidden')) {
+          const input = document.getElementById('chat-input');
+          if (input && document.getElementById('chat-window').classList.contains('hidden')) {
+            e.preventDefault();
+            toggleChat();
+          }
+        }
+        if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          window.location.href = 'proofs.html';
+        }
+      });
+    }
+
+    function initPortal() {
+      // Add shake style dynamically
+      const style = document.createElement('style');
+      style.textContent = `.shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; } @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-2px, 0, 0); } 40%, 60% { transform: translate3d(2px, 0, 0); } }`;
+      document.head.appendChild(style);
+
+      checkAuthAndRender();
+      initKeyboard();
+
+      // Make sure chat is ready if already logged
+      if (isLoggedIn()) {
+        // already handled in checkAuthAndRender
+      }
+    }
+
+    window.onload = initPortal;
+  </script>
+</body>
+</html>

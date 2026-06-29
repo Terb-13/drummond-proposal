@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drummond • Print &amp; Marketing Execution</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    
+    :root {
+      --navy: #1F3A5F;
+      --teal: #0D9488;
+    }
+    
+    body {
+      font-family: 'Inter', system_ui, sans-serif;
+    }
+    
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', system_ui, sans-serif;
+      font-weight: 600;
+    }
+
+    .nav-link {
+      transition: color 0.1s ease;
+    }
+    .nav-link:hover {
+      color: #0D9488;
+    }
+
+    .hero-bg {
+      background-image: linear-gradient(rgba(31, 58, 95, 0.72), rgba(31, 58, 95, 0.78)), url('https://picsum.photos/id/1018/2000/1200');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .section-header {
+      font-size: 2.1rem;
+      line-height: 2.35rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .service-card {
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.05), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+    }
+
+    .stat-number {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prototype-badge {
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-active {
+      color: #1F3A5F;
+      font-weight: 600;
+    }
+
+    .print-texture {
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 4px 4px;
+    }
+
+    .exec-note {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800">
+  <!-- Top Prototype Banner -->
+  <div class="bg-amber-50 border-b border-amber-200">
+    <div class="max-w-screen-2xl mx-auto px-6 py-2 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-x-2 text-amber-700">
+        <i class="fa-solid fa-flask"></i>
+        <span class="font-medium">CONCEPT PROTOTYPE</span>
+        <span class="text-amber-600/70">— Strategic concept for Drummond team review. Not production.</span>
+      </div>
+      <div class="hidden md:block text-[10px] text-amber-600/60 font-mono">v1.0 • Pace-connected simulation</div>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="sticky top-0 z-50 bg-white border-b border-slate-200">
+    <div class="max-w-screen-2xl mx-auto">
+      <div class="px-6 h-16 flex items-center justify-between">
+        <!-- Logo -->
+        <div class="flex items-center gap-x-3">
+          <div class="w-9 h-9 bg-[#1F3A5F] rounded-xl flex items-center justify-center shadow-inner">
+            <i class="fa-solid fa-print text-white text-xl"></i>
+          </div>
+          <div>
+            <div class="font-display text-2xl tracking-tighter text-[#1F3A5F] font-semibold">DRUMMOND</div>
+            <div class="text-[9px] text-slate-500 -mt-1 tracking-[1.5px]">PRINT &amp; MARKETING EXECUTION</div>
+          </div>
+        </div>
+
+        <!-- Desktop Menu - Solutions, Industries, Customer Portal prominent -->
+        <div class="hidden md:flex items-center gap-x-7 text-sm">
+          <a href="#solutions" class="nav-link text-slate-600 font-medium">Solutions</a>
+          <a href="#industries" class="nav-link text-slate-600 font-medium">Industries</a>
+          <a href="#capabilities" class="nav-link text-slate-600 font-medium">Capabilities</a>
+          <a href="proposal.html" class="nav-link text-slate-600 font-medium">Proposal</a>
+          <a href="#" class="nav-link text-slate-600 font-medium">Resources</a>
+        </div>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-x-3">
+          <a href="#contact" 
+             class="hidden md:inline-flex items-center px-4 h-9 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-lg transition-colors">
+            Contact
+          </a>
+          <a href="portal.html" 
+             class="inline-flex items-center justify-center gap-x-2 px-5 h-9 bg-[#0D9488] hover:bg-[#0F766E] active:bg-[#115E59] transition-all text-white text-sm font-semibold rounded-xl shadow-sm">
+            <i class="fa-solid fa-user-lock text-sm"></i>
+            <span>Customer Portal</span>
+          </a>
+
+          <!-- Mobile menu -->
+          <button id="mobile-menu-btn"
+                  class="md:hidden w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-lg">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t bg-white px-6 py-4 text-sm">
+      <div class="flex flex-col gap-y-1">
+        <a href="#solutions" class="py-2 text-slate-600">Solutions</a>
+        <a href="#industries" class="py-2 text-slate-600">Industries</a>
+        <a href="#capabilities" class="py-2 text-slate-600">Capabilities</a>
+        <a href="proposal.html" class="py-2 text-slate-600">Proposal</a>
+        <a href="#" class="py-2 text-slate-600">Resources</a>
+        <div class="h-px bg-slate-100 my-2"></div>
+        <a href="portal.html" class="py-2 font-semibold text-[#0D9488]">Customer Portal →</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero-bg h-[92vh] min-h-[620px] flex items-center relative">
+    <div class="max-w-screen-2xl mx-auto px-6 pt-8 pb-12">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-x-2 bg-white/90 backdrop-blur px-3 py-1 rounded-full mb-6 shadow-sm">
+          <div class="flex items-center gap-x-1.5">
+            <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+            <span class="text-xs font-semibold tracking-widest text-slate-700">2026 PARTNER EXCELLENCE AWARD WINNER</span>
+          </div>
+        </div>
+
+        <h1 class="font-display text-6xl md:text-7xl leading-[1.05] tracking-tighter text-white font-semibold">
+          Precision printing.<br>
+          Flawless execution.
+        </h1>
+        
+        <p class="mt-6 max-w-md text-xl text-white/90">
+          The modern B2B platform for brands that need reliable print production, 
+          marketing collateral, and promotional execution — backed by real-time visibility.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="portal.html" 
+             class="group inline-flex items-center justify-center gap-x-2.5 bg-white text-[#1F3A5F] hover:bg-slate-50 font-semibold text-base px-8 h-12 rounded-2xl shadow-xl shadow-black/10 transition-all active:scale-[0.985]">
+            <span>Enter Customer Portal</span>
+            <i class="fa-solid fa-arrow-right group-active:translate-x-0.5 transition"></i>
+          </a>
+          
+          <button onclick="showQuoteModal()"
+                  class="inline-flex items-center justify-center gap-x-2 bg-white/10 hover:bg-white/15 backdrop-blur border border-white/30 text-white font-semibold px-6 h-12 rounded-2xl transition-all text-base">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>Request a Quote</span>
+          </button>
+        </div>
+
+        <div class="mt-6 flex items-center gap-x-4 text-sm text-white/70">
+          <div class="flex -space-x-2">
+            <img class="w-6 h-6 rounded-full ring-2 ring-white/70 object-cover" src="https://picsum.photos/id/1005/24/24" alt="">
+            <img class="w-6 h-6 rounded-full ring-2 ring-white/70 object-cover" src="https://picsum.photos/id/1011/24/24" alt="">
+            <img class="w-6 h-6 rounded-full ring-2 ring-white/70 object-cover" src="https://picsum.photos/id/1009/24/24" alt="">
+          </div>
+          <div>Trusted by <span class="font-semibold text-white/90">240+</span> leading brands</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom gradient fade -->
+    <div class="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-slate-900/30 to-transparent"></div>
+  </header>
+
+  <!-- TRUST / STATS BAR -->
+  <div class="border-b border-slate-200 bg-slate-50">
+    <div class="max-w-screen-2xl mx-auto px-6 py-5">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center md:text-left">
+        <div>
+          <div class="text-3xl font-semibold tabular-nums text-[#1F3A5F]">98.7%</div>
+          <div class="text-xs uppercase tracking-widest text-slate-500 mt-0.5">On-time delivery rate</div>
+        </div>
+        <div>
+          <div class="text-3xl font-semibold tabular-nums text-[#1F3A5F]">2.4M</div>
+          <div class="text-xs uppercase tracking-widest text-slate-500 mt-0.5">Pieces produced last 30 days</div>
+        </div>
+        <div>
+          <div class="text-3xl font-semibold tabular-nums text-[#1F3A5F]">47</div>
+          <div class="text-xs uppercase tracking-widest text-slate-500 mt-0.5">Active enterprise programs</div>
+        </div>
+        <div>
+          <div class="text-3xl font-semibold tabular-nums text-[#1F3A5F]">12</div>
+          <div class="text-xs uppercase tracking-widest text-slate-500 mt-0.5">Avg. days from PO to ship</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLUTIONS -->
+  <div id="solutions" class="max-w-screen-2xl mx-auto px-6 pt-16 pb-10">
+    <div class="flex items-end justify-between mb-8">
+      <div>
+        <div class="uppercase text-xs tracking-[2px] text-teal-700 font-semibold">What we deliver</div>
+        <div class="section-header text-[#1F3A5F]">Solutions for complex marketing programs</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="bg-white border border-slate-200 rounded-3xl p-6">
+        <div class="text-[#0D9488] mb-3"><i class="fa-solid fa-sync text-2xl"></i></div>
+        <div class="font-semibold text-xl">Program Management</div>
+        <div class="mt-2 text-sm text-slate-600 leading-relaxed">Dedicated teams, SLAs, and a single source of truth for multi-location, multi-SKU campaigns. Full visibility through the new self-service portal.</div>
+        <div class="mt-4 text-xs font-medium text-teal-700">Integrated with Pace ERP →</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-3xl p-6">
+        <div class="text-[#0D9488] mb-3"><i class="fa-solid fa-magnifying-glass-chart text-2xl"></i></div>
+        <div class="font-semibold text-xl">Production Intelligence</div>
+        <div class="mt-2 text-sm text-slate-600 leading-relaxed">Real-time job status, proof collaboration, inventory alerts, and predictive ETAs — all pulled live from Pace and surfaced in a modern interface.</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-3xl p-6">
+        <div class="text-[#0D9488] mb-3"><i class="fa-solid fa-handshake text-2xl"></i></div>
+        <div class="font-semibold text-xl">Self-Service Portal</div>
+        <div class="mt-2 text-sm text-slate-600 leading-relaxed">Approve proofs in seconds, pay invoices, track every shipment, and message your production team without email or phone calls. Built on top of your existing Pace workflows.</div>
+        <a href="portal.html" class="mt-4 inline-block text-sm font-semibold text-[#0D9488] hover:text-teal-700">Try the portal demo →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPABILITIES -->
+  <div id="capabilities" class="max-w-screen-2xl mx-auto px-6 pt-8 pb-12 border-t border-slate-100">
+    <div class="flex items-end justify-between mb-8">
+      <div>
+        <div class="uppercase text-xs tracking-[2px] text-teal-700 font-semibold">Full-service execution</div>
+        <div class="section-header text-[#1F3A5F]">Capabilities built for complex programs</div>
+      </div>
+      <a href="#" class="hidden md:flex items-center gap-x-2 text-sm font-medium text-[#0D9488] hover:text-[#115E59]">
+        Explore all capabilities <i class="fa-solid fa-arrow-right ml-1"></i>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div class="service-card group bg-white border border-slate-200 rounded-3xl p-5">
+        <div class="w-9 h-9 bg-[#1F3A5F] text-white rounded-2xl flex items-center justify-center mb-4">
+          <i class="fa-solid fa-print text-lg"></i>
+        </div>
+        <div class="font-semibold text-lg">Digital &amp; Offset Printing</div>
+        <div class="text-sm text-slate-500 mt-1.5 leading-snug">Short-run to high-volume. Color-critical work with press-side QC and G7 certification.</div>
+        <div class="mt-4 text-xs text-emerald-600 font-medium">Most popular</div>
+      </div>
+
+      <div class="service-card group bg-white border border-slate-200 rounded-3xl p-5">
+        <div class="w-9 h-9 bg-[#1F3A5F] text-white rounded-2xl flex items-center justify-center mb-4">
+          <i class="fa-solid fa-image text-lg"></i>
+        </div>
+        <div class="font-semibold text-lg">Large Format &amp; Displays</div>
+        <div class="text-sm text-slate-500 mt-1.5 leading-snug">Trade show graphics, retail signage, vehicle wraps, window displays, and event backdrops.</div>
+      </div>
+
+      <div class="service-card group bg-white border border-slate-200 rounded-3xl p-5">
+        <div class="w-9 h-9 bg-[#1F3A5F] text-white rounded-2xl flex items-center justify-center mb-4">
+          <i class="fa-solid fa-gift text-lg"></i>
+        </div>
+        <div class="font-semibold text-lg">Promotional Products</div>
+        <div class="text-sm text-slate-500 mt-1.5 leading-snug">Apparel, drinkware, tech accessories, and branded merchandise with full decoration options.</div>
+      </div>
+
+      <div class="service-card group bg-white border border-slate-200 rounded-3xl p-5">
+        <div class="w-9 h-9 bg-[#1F3A5F] text-white rounded-2xl flex items-center justify-center mb-4">
+          <i class="fa-solid fa-boxes-packing text-lg"></i>
+        </div>
+        <div class="font-semibold text-lg">Kitting &amp; Fulfillment</div>
+        <div class="text-sm text-slate-500 mt-1.5 leading-snug">Custom kits, new hire onboarding packages, retail POP kits, and subscription box assembly.</div>
+      </div>
+
+      <div class="service-card group bg-white border border-slate-200 rounded-3xl p-5">
+        <div class="w-9 h-9 bg-[#1F3A5F] text-white rounded-2xl flex items-center justify-center mb-4">
+          <i class="fa-solid fa-envelope text-lg"></i>
+        </div>
+        <div class="font-semibold text-lg">Direct Mail &amp; Variable Data</div>
+        <div class="text-sm text-slate-500 mt-1.5 leading-snug">Personalized campaigns, address hygiene, NCOA, and full USPS commingling services.</div>
+      </div>
+
+      <div class="service-card group bg-white border border-slate-200 rounded-3xl p-5">
+        <div class="w-9 h-9 bg-[#1F3A5F] text-white rounded-2xl flex items-center justify-center mb-4">
+          <i class="fa-solid fa-truck-fast text-lg"></i>
+        </div>
+        <div class="font-semibold text-lg">Distribution &amp; Logistics</div>
+        <div class="text-sm text-slate-500 mt-1.5 leading-snug">Warehousing, inventory management, regional staging, and white-glove delivery tracking.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INDUSTRIES -->
+  <div id="industries" class="bg-slate-50 border-y border-slate-200">
+    <div class="max-w-screen-2xl mx-auto px-6 py-14">
+      <div class="mb-8">
+        <div class="uppercase text-xs tracking-[2px] text-teal-700 font-semibold">Who we serve</div>
+        <div class="section-header text-[#1F3A5F] mt-1">Industries that trust Drummond</div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100">
+          <div class="font-semibold">Retail &amp; CPG</div>
+          <div class="text-xs text-slate-500 mt-1">Multi-location signage, seasonal campaigns, in-store merchandising programs</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-100">
+          <div class="font-semibold">Financial Services</div>
+          <div class="text-xs text-slate-500 mt-1">Regulatory mailings, member kits, branch collateral, secure document production</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-100">
+          <div class="font-semibold">Healthcare &amp; Life Sciences</div>
+          <div class="text-xs text-slate-500 mt-1">Patient education, clinical trial materials, provider onboarding kits</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-100">
+          <div class="font-semibold">Education &amp; Non-Profit</div>
+          <div class="text-xs text-slate-500 mt-1">Event collateral, donor campaigns, campus wayfinding, and branded apparel</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-100">
+          <div class="font-semibold">Hospitality &amp; Travel</div>
+          <div class="text-xs text-slate-500 mt-1">Guest room collateral, conference materials, loyalty program fulfillment</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-100">
+          <div class="font-semibold">Technology &amp; B2B</div>
+          <div class="text-xs text-slate-500 mt-1">Product launch kits, partner enablement, trade show programs, direct mail</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PACE + PORTAL HIGHLIGHT -->
+  <div class="bg-[#1F3A5F] py-12">
+    <div class="max-w-screen-2xl mx-auto px-6">
+      <div class="grid md:grid-cols-12 gap-x-8 gap-y-8 items-center">
+        <div class="md:col-span-7 text-white">
+          <div class="uppercase text-teal-400 tracking-[1.5px] text-xs font-semibold mb-3">POWERED BY PACE</div>
+          <div class="font-display text-white text-4xl tracking-tight">Real-time visibility.<br>Zero surprises.</div>
+          <p class="mt-4 max-w-lg text-white/75 text-[15px]">
+            Our new customer portal gives your team live status on every job, instant proof approvals, 
+            invoice transparency, and direct access to your dedicated production team — all synced to our Pace ERP.
+          </p>
+
+          <div class="mt-6 flex items-center gap-x-3">
+            <a href="portal.html" class="inline-flex items-center bg-[#0D9488] hover:bg-teal-700 text-white text-sm font-semibold px-6 h-10 rounded-2xl">
+              Enter the Portal
+            </a>
+            <button onclick="document.getElementById('demo-video').scrollIntoView({ behavior: 'smooth' })" 
+                    class="inline-flex items-center gap-x-2 text-sm text-white/80 hover:text-white px-4">
+              <i class="fa-solid fa-play text-xs"></i> 
+              <span>Watch 42s demo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini portal preview card -->
+        <div class="md:col-span-5 bg-white/10 backdrop-blur-lg border border-white/10 rounded-3xl p-5 text-white">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div class="text-sm font-medium">Live from the portal</div>
+            <div class="text-[10px] px-2 py-px bg-white/10 rounded">Just now</div>
+          </div>
+          
+          <div class="bg-white/95 rounded-2xl p-4 text-slate-800 shadow-inner">
+            <div class="flex items-center gap-x-3 text-xs">
+              <div>
+                <div class="text-emerald-600 font-semibold">3 jobs on track</div>
+                <div class="text-xs text-slate-500">2 proofs ready for review</div>
+              </div>
+              <div class="ml-auto text-right">
+                <div class="text-xs text-slate-500">Outstanding</div>
+                <div class="font-semibold text-lg text-[#1F3A5F] tabular-nums">$12,460</div>
+              </div>
+            </div>
+            
+            <div class="mt-3 pt-3 border-t flex items-center gap-x-2 text-[10px]">
+              <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-1.5 w-[82%] bg-[#0D9488] rounded-full"></div>
+              </div>
+              <div class="font-mono text-[10px] text-slate-400">82%</div>
+            </div>
+          </div>
+          <div class="text-center mt-3 text-[10px] text-white/50">Synced from Pace • 11:41am</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="max-w-screen-2xl mx-auto px-6 py-16">
+    <div class="text-center mb-9">
+      <div class="text-xs font-semibold tracking-widest text-teal-700">REAL PARTNERS. REAL RESULTS.</div>
+      <div class="mt-1 text-3xl font-semibold text-[#1F3A5F]">What our clients say</div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="bg-white border border-slate-100 rounded-3xl p-6">
+        <div class="flex gap-x-1 text-amber-400 mb-3">
+          <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+        </div>
+        <blockquote class="text-[15px] leading-snug text-slate-600">
+          "The portal has completely changed how we manage collateral. I can approve proofs from my phone and see exactly where every order is. Our last three campaigns arrived early."
+        </blockquote>
+        <div class="mt-5 flex items-center gap-x-3">
+          <img src="https://picsum.photos/id/1009/36/36" class="rounded-full" alt="">
+          <div class="text-sm">
+            <div class="font-semibold">Maya Torres</div>
+            <div class="text-xs text-slate-500">VP Brand, Lumen Health</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-3xl p-6">
+        <div class="flex gap-x-1 text-amber-400 mb-3">
+          <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+        </div>
+        <blockquote class="text-[15px] leading-snug text-slate-600">
+          "We run 40+ SKUs of retail signage across 180 locations. Drummond + the new portal gives us one source of truth. The AI status summaries are shockingly accurate."
+        </blockquote>
+        <div class="mt-5 flex items-center gap-x-3">
+          <img src="https://picsum.photos/id/1012/36/36" class="rounded-full" alt="">
+          <div class="text-sm">
+            <div class="font-semibold">David Park</div>
+            <div class="text-xs text-slate-500">Director, Retail Ops • Northgate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-3xl p-6">
+        <div class="flex gap-x-1 text-amber-400 mb-3">
+          <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+        </div>
+        <blockquote class="text-[15px] leading-snug text-slate-600">
+          "Proof turnaround used to take 4–5 days. Now it’s same-day in the portal. The integration with our internal approval workflow via Pace is seamless."
+        </blockquote>
+        <div class="mt-5 flex items-center gap-x-3">
+          <img src="https://picsum.photos/id/1006/36/36" class="rounded-full" alt="">
+          <div class="text-sm">
+            <div class="font-semibold">Priya Singh</div>
+            <div class="text-xs text-slate-500">Marketing Ops, Vesper Financial</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO USE / ELT NOTE -->
+  <div class="max-w-screen-2xl mx-auto px-6 pb-16">
+    <div class="bg-white border border-slate-200 rounded-3xl p-8 md:p-9 flex flex-col md:flex-row gap-8 md:items-center">
+      <div class="flex-1">
+        <div class="uppercase tracking-[1.5px] text-xs font-semibold text-teal-700">FOR DRUMMOND TEAM REVIEW</div>
+        <div class="font-semibold text-2xl text-[#1F3A5F] mt-1">How to use this prototype</div>
+        <div class="exec-note mt-3 text-slate-600 max-w-prose">
+          This is a fully interactive, self-contained HTML prototype. It demonstrates the proposed customer self-service layer on top of Drummond’s existing Pace system — a core element of the broader Digital, Technology &amp; AI Modernization proposal. All data and state changes are simulated in-browser.
+        </div>
+        <a href="proposal.html" class="inline-flex items-center gap-x-1.5 mt-3 text-sm font-medium text-[#0D9488] hover:text-teal-700">
+          Read the strategic proposal overview <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+      <div class="md:w-80">
+        <button onclick="showPrototypeGuide()" 
+                class="w-full md:w-auto px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 font-medium text-sm flex items-center justify-center gap-x-2 transition">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Open Walkthrough Guide</span>
+        </button>
+        <div class="text-[11px] text-center md:text-left mt-2 text-slate-400">Click for guided demo script &amp; key flows</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL CTA -->
+  <div id="contact" class="border-t border-slate-100 bg-slate-50">
+    <div class="max-w-screen-2xl mx-auto px-6 py-12 text-center">
+      <div class="max-w-md mx-auto">
+        <div class="font-display text-3xl text-[#1F3A5F]">Ready to modernize how your team manages print?</div>
+        <p class="mt-3 text-sm text-slate-600">Join 240+ brands using Drummond’s self-service portal for complete visibility and faster execution.</p>
+        
+        <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+          <a href="portal.html" 
+             class="inline-flex justify-center items-center bg-[#1F3A5F] text-white font-semibold px-8 h-11 rounded-2xl text-sm">
+            Log in to the Portal
+          </a>
+          <button onclick="showQuoteModal()" 
+                  class="inline-flex justify-center items-center border border-slate-300 hover:bg-white font-medium px-7 h-11 rounded-2xl text-sm transition">
+            Talk to a production specialist
+          </button>
+        </div>
+        <div class="text-[10px] mt-4 text-slate-400">Demo credentials: demo@winshape.org / demo123 (inside the portal)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-[#1F3A5F] text-white/70 text-xs">
+    <div class="max-w-screen-2xl mx-auto px-6 py-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-y-4">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <div>© 2026 Drummond, Inc.</div>
+          <div class="hidden md:block text-white/30">•</div>
+          <a href="#" class="hover:text-white">Privacy</a>
+          <a href="#" class="hover:text-white">Terms</a>
+          <a href="#" class="hover:text-white">Pace System Status</a>
+        </div>
+        
+        <div class="flex items-center gap-x-2 text-white/50">
+          <i class="fa-solid fa-link text-[10px]"></i>
+          <span>Integrated with Pace™ Print Management • v24.1.4</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quote Modal -->
+  <div id="quote-modal" onclick="hideQuoteModal(event)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
+    <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 border-b flex items-center justify-between">
+        <div>
+          <div class="font-semibold">Request a Quote</div>
+          <div class="text-xs text-slate-500">Our team typically responds within 3 hours</div>
+        </div>
+        <button onclick="hideQuoteModal()" class="w-9 h-9 flex items-center justify-center text-xl leading-none text-slate-400 hover:text-slate-600">×</button>
+      </div>
+      
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Company</label>
+            <input type="text" value="WinShape Foundation" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#0D9488]">
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Contact Name</label>
+            <input type="text" value="Jordan Hale" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#0D9488]">
+          </div>
+        </div>
+        
+        <div>
+          <label class="text-xs text-slate-500 block mb-1">Project Description</label>
+          <textarea class="w-full border border-slate-200 rounded-2xl px-3 py-2 text-sm h-20 focus:outline-none focus:border-[#0D9488]" placeholder="Q3 retail refresh — 2,400 window clings + 18,000 brochures across 64 locations..."></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Target In-Hand Date</label>
+            <input type="text" value="April 22, 2026" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Est. Quantity</label>
+            <input type="text" value="18,000 – 22,000" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 flex items-center justify-between">
+        <div class="text-xs text-slate-500">This is a prototype — submission is simulated</div>
+        <button onclick="submitQuote(this)" 
+                class="px-6 h-10 rounded-2xl bg-[#1F3A5F] hover:bg-[#162D4A] text-white text-sm font-semibold transition">
+          Submit Request
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prototype Guide Modal -->
+  <div id="guide-modal" onclick="hideGuideModal(event)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
+    <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 border-b flex items-center justify-between bg-slate-50">
+        <div>
+          <div class="font-semibold text-lg">Prototype Walkthrough Guide</div>
+          <div class="text-xs text-slate-500">5–7 minute guided tour</div>
+        </div>
+        <button onclick="hideGuideModal()" class="w-9 h-9 flex items-center justify-center text-xl leading-none text-slate-400 hover:text-slate-600">×</button>
+      </div>
+      
+      <div class="p-6 text-sm space-y-6">
+        <div>
+          <div class="font-semibold text-[#1F3A5F]">1. Log into the portal</div>
+          <div class="text-slate-600 mt-1">From the homepage, click <span class="font-medium">Customer Portal</span>. Use <span class="font-mono bg-slate-100 px-1.5 py-px rounded">demo@winshape.org</span> / <span class="font-mono bg-slate-100 px-1.5 py-px rounded">demo123</span>.</div>
+        </div>
+        <div>
+          <div class="font-semibold text-[#1F3A5F]">2. Dashboard overview</div>
+          <div class="text-slate-600 mt-1">See AI-generated production summary, recent orders, pending proofs count, and outstanding balance. Notice the “Powered by Pace” indicators.</div>
+        </div>
+        <div>
+          <div class="font-semibold text-[#1F3A5F]">3. Proof approval (key flow)</div>
+          <div class="text-slate-600 mt-1">Go to Proofs. Open a proof, view the visual, then Approve, Request Changes, or Reject. Watch status update and persist using localStorage.</div>
+        </div>
+        <div>
+          <div class="font-semibold text-[#1F3A5F]">4. Order tracking + smart search</div>
+          <div class="text-slate-600 mt-1">Open Orders. Use the search bar to filter by PO number, job name, or status. Click any row for full timeline and details.</div>
+        </div>
+        <div>
+          <div class="font-semibold text-[#1F3A5F]">5. Invoices &amp; simulated payment</div>
+          <div class="text-slate-600 mt-1">View invoices, open one for a clean preview, then click Pay Now. Complete the fake payment flow and see balance update.</div>
+        </div>
+        <div>
+          <div class="font-semibold text-[#1F3A5F]">6. Floating AI assistant</div>
+          <div class="text-slate-600 mt-1">On any portal page, click the teal chat bubble (bottom right). Try the suggested prompts or type questions — it gives contextual simulated answers.</div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t bg-white flex items-center justify-between text-xs">
+        <div class="text-slate-500">All interactions are client-side. Refresh clears persisted demo state.</div>
+        <button onclick="hideGuideModal(); window.location.href='portal.html';" 
+                class="px-5 h-9 rounded-2xl bg-[#0D9488] text-white text-sm font-semibold flex items-center gap-x-2">
+          <span>Start demo</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function initTailwind() {
+      document.documentElement.style.setProperty('--navy', '#1F3A5F');
+      document.documentElement.style.setProperty('--teal', '#0D9488');
+    }
+
+    function initMobileMenu() {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+      }
+    }
+
+    function showQuoteModal() {
+      const modal = document.getElementById('quote-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    
+    function hideQuoteModal(e) {
+      if (!e || e.target.id === 'quote-modal') {
+        const modal = document.getElementById('quote-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function submitQuote(btn) {
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="flex items-center gap-x-2"><i class="fa-solid fa-spinner fa-spin"></i> Submitting...</span>`;
+      
+      setTimeout(() => {
+        btn.innerHTML = `<span class="flex items-center gap-x-2"><i class="fa-solid fa-check"></i> Request Received</span>`;
+        
+        setTimeout(() => {
+          const modal = document.getElementById('quote-modal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          showToast("Thank you. A production specialist will reach out within 2 hours.");
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }, 850);
+      }, 1350);
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] bg-[#1F3A5F] text-white text-sm px-5 h-11 flex items-center gap-x-2 rounded-2xl shadow-2xl`;
+      toast.innerHTML = `
+        <i class="fa-solid fa-check-circle text-emerald-400"></i>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.transition = 'all 0.2s ease';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.parentNode && toast.parentNode.removeChild(toast), 180);
+      }, 3200);
+    }
+
+    function showPrototypeGuide() {
+      const modal = document.getElementById('guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function hideGuideModal(e) {
+      if (!e || e.target.id === 'guide-modal') {
+        const modal = document.getElementById('guide-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function initKeyboard() {
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          const q = document.getElementById('quote-modal');
+          const g = document.getElementById('guide-modal');
+          if (!q.classList.contains('hidden')) { q.classList.add('hidden'); q.classList.remove('flex'); }
+          if (!g.classList.contains('hidden')) { g.classList.add('hidden'); g.classList.remove('flex'); }
+        }
+        if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+          const portalLink = document.querySelector('a[href="portal.html"]');
+          if (portalLink) portalLink.click();
+        }
+      });
+    }
+
+    function initSmoothAnchors() {
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', function(ev) {
+          const id = this.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          if (el) {
+            ev.preventDefault();
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    function init() {
+      initTailwind();
+      initMobileMenu();
+      initKeyboard();
+      initSmoothAnchors();
+      console.log('%c[Drummond] Homepage prototype ready. All portal flows are fully interactive.', 'color:#64748b');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
