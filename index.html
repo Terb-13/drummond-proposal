@@ -76,6 +76,21 @@
       font-size: 13px;
       line-height: 1.4;
     }
+
+    .chat-bubble {
+      max-width: 88%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    #chat-fab {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #chat-fab:hover {
+      transform: scale(1.05);
+    }
   </style>
 </head>
 <body class="bg-white text-slate-800">
@@ -618,8 +633,8 @@
           <div class="text-slate-600 mt-1">View invoices, open one for a clean preview, then click Pay Now. Complete the fake payment flow and see balance update.</div>
         </div>
         <div>
-          <div class="font-semibold text-[#1F3A5F]">6. Floating AI assistant</div>
-          <div class="text-slate-600 mt-1">On any portal page, click the teal chat bubble (bottom right). Try the suggested prompts or type questions — it gives contextual simulated answers.</div>
+          <div class="font-semibold text-[#1F3A5F]">6. Customer-facing AI assistant</div>
+          <div class="text-slate-600 mt-1">On this homepage, click the teal chat bubble (bottom right) to try order tracking and instant estimates. Inside the portal, Pace Assist gives logged-in customers deeper job visibility.</div>
         </div>
       </div>
 
@@ -630,6 +645,42 @@
           <span>Start demo</span> <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Customer-Facing Chatbot -->
+  <div id="chat-fab" onclick="toggleChat()"
+       class="fixed bottom-6 right-6 w-14 h-14 bg-[#0D9488] hover:bg-[#0F766E] shadow-lg shadow-teal-900/30 text-white rounded-2xl flex items-center justify-center cursor-pointer z-[90] active:scale-95">
+    <i class="fa-solid fa-comments text-xl"></i>
+    <span class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full border-2 border-white animate-pulse"></span>
+  </div>
+
+  <div id="chat-window" class="hidden fixed bottom-24 right-5 w-[calc(100vw-2.5rem)] max-w-md bg-white border border-slate-200 shadow-2xl rounded-3xl overflow-hidden z-[95] flex flex-col" style="height: 460px;">
+    <div class="px-4 py-3 bg-[#1F3A5F] text-white flex items-center justify-between">
+      <div class="flex items-center gap-x-2.5">
+        <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+          <i class="fa-solid fa-robot text-sm"></i>
+        </div>
+        <div>
+          <div class="text-sm font-semibold">Drummond Assist</div>
+          <div class="text-[10px] text-white/60 -mt-0.5">Track orders • Get estimates • 24/7</div>
+        </div>
+      </div>
+      <button onclick="toggleChat()" class="text-white/70 hover:text-white px-1 text-xl leading-none">×</button>
+    </div>
+
+    <div id="chat-messages" class="flex-1 p-3 overflow-auto space-y-2.5 text-sm bg-slate-50"></div>
+
+    <div class="p-2 border-t bg-white">
+      <div class="flex flex-wrap gap-1.5 mb-2 px-1" id="chat-suggestions"></div>
+      <div class="flex gap-x-2">
+        <input id="chat-input" onkeypress="if (event.key === 'Enter') sendChatMessage()"
+               class="flex-1 text-sm border border-slate-200 focus:border-[#0D9488] rounded-2xl px-3 py-2 outline-none"
+               placeholder="Track a PO or ask for an estimate...">
+        <button onclick="sendChatMessage()"
+                class="px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-medium">Send</button>
+      </div>
+      <div class="text-[9px] text-center text-slate-400 mt-1.5">Demo AI — estimates are ballpark. Log in for live job data.</div>
     </div>
   </div>
 
@@ -715,14 +766,244 @@
         if (e.key === 'Escape') {
           const q = document.getElementById('quote-modal');
           const g = document.getElementById('guide-modal');
+          const chat = document.getElementById('chat-window');
           if (!q.classList.contains('hidden')) { q.classList.add('hidden'); q.classList.remove('flex'); }
           if (!g.classList.contains('hidden')) { g.classList.add('hidden'); g.classList.remove('flex'); }
+          if (chat && !chat.classList.contains('hidden')) toggleChat();
         }
         if (e.key === '/' && document.activeElement.tagName === 'BODY') {
-          const portalLink = document.querySelector('a[href="portal.html"]');
-          if (portalLink) portalLink.click();
+          e.preventDefault();
+          const chat = document.getElementById('chat-window');
+          if (chat && chat.classList.contains('hidden')) toggleChat();
         }
       });
+    }
+
+    // ==================== CUSTOMER CHATBOT ====================
+    const DEMO_ORDERS = [
+      { id: 'PO-28491', title: 'Q2 Retail Window Displays', status: 'In Production', quantity: 1850, shipDate: 'Feb 28, 2026', dueDate: 'Mar 5, 2026', tracking: null, lastUpdate: 'Printed Feb 26 — awaiting final QC' },
+      { id: 'PO-28455', title: 'Spring Direct Mail — Member Acquisition', status: 'Shipped', quantity: 24800, shipDate: 'Feb 21, 2026', dueDate: 'Feb 24, 2026', tracking: '1Z9A4F8W0293847123', lastUpdate: 'In transit via UPS — est. delivery Feb 24' },
+      { id: 'PO-28512', title: 'Trade Show Booth Graphics - Atlanta Expo', status: 'Proofing', quantity: 68, shipDate: 'Mar 10, 2026', dueDate: 'Mar 12, 2026', tracking: null, lastUpdate: 'Proof v2 ready for your review' },
+      { id: 'PO-28402', title: 'Store Signage Refresh — 42 Locations', status: 'Approved', quantity: 1260, shipDate: 'Feb 27, 2026', dueDate: 'Mar 1, 2026', tracking: null, lastUpdate: 'Production started Feb 19' },
+      { id: 'PO-28540', title: 'Promotional Drinkware — Summer Promo', status: 'In Production', quantity: 3200, shipDate: 'Mar 9, 2026', dueDate: 'Mar 14, 2026', tracking: null, lastUpdate: 'Decoration in progress' }
+    ];
+
+    const ESTIMATE_CATALOG = [
+      { keywords: ['brochure', 'booklet', 'collateral'], label: 'full-color brochures (8.5×11, 80# gloss)', unitPrice: 0.28, minQty: 500 },
+      { keywords: ['postcard', 'direct mail', 'mailer'], label: '4×6 postcards (variable data capable)', unitPrice: 0.14, minQty: 2500 },
+      { keywords: ['window', 'cling', 'display'], label: 'retail window clings', unitPrice: 3.20, minQty: 100 },
+      { keywords: ['signage', 'sign', 'poster', 'menu board'], label: 'interior signage package', unitPrice: 145, minQty: 10 },
+      { keywords: ['tumbler', 'drinkware', 'mug', 'promo item'], label: 'full-color promotional tumblers', unitPrice: 8.50, minQty: 250 },
+      { keywords: ['trade show', 'booth', 'backdrop', 'expo'], label: '10×20 trade show booth graphics', unitPrice: null, flatPrice: 12480, minQty: 1 },
+      { keywords: ['folder', 'kit', 'onboarding'], label: 'branded onboarding kits', unitPrice: 62, minQty: 25 }
+    ];
+
+    let chatOpen = false;
+
+    function initChatbot() {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs || msgs.dataset.init) return;
+      msgs.dataset.init = 'true';
+
+      const isLoggedIn = localStorage.getItem('drummond_logged_in') === 'true';
+      const greeting = isLoggedIn
+        ? 'Welcome back! I can track your active jobs or ballpark a new project estimate. What do you need?'
+        : 'Hi there — I\'m Drummond Assist. I can look up order status by PO number or give you a quick project estimate. How can I help?';
+
+      addChatMessage('ai', greeting);
+
+      const chips = [
+        'Track PO-28491',
+        'Where is my direct mail?',
+        'Estimate 5,000 brochures',
+        'Quote for trade show booth'
+      ];
+
+      const sug = document.getElementById('chat-suggestions');
+      if (sug) {
+        chips.forEach(text => {
+          const b = document.createElement('button');
+          b.className = 'text-xs px-3 py-1 bg-white border border-slate-200 hover:border-teal-300 hover:bg-teal-50 rounded-2xl transition-colors';
+          b.textContent = text;
+          b.onclick = () => {
+            addChatMessage('user', text);
+            setTimeout(() => respondToChat(text), 380);
+          };
+          sug.appendChild(b);
+        });
+      }
+    }
+
+    function addChatMessage(role, text) {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs) return;
+
+      const div = document.createElement('div');
+      div.className = `flex ${role === 'user' ? 'justify-end' : ''}`;
+      div.innerHTML = `
+        <div class="chat-bubble ${role === 'user' ? 'bg-[#1F3A5F] text-white' : 'bg-white border border-slate-200 text-slate-700'}">
+          ${text}
+        </div>
+      `;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function parseQuantity(text) {
+      const cleaned = text.replace(/,/g, '');
+      const match = cleaned.match(/(\d{1,3}(?:\d{3})*|\d+)\s*(k|K)?/);
+      if (!match) return null;
+      let qty = parseInt(match[1], 10);
+      if (match[2] && (match[2] === 'k' || match[2] === 'K')) qty *= 1000;
+      return qty;
+    }
+
+    function findOrder(text) {
+      const t = text.toLowerCase();
+      const poMatch = t.match(/po-?\d{4,6}/i);
+      if (poMatch) {
+        const id = poMatch[0].toUpperCase().replace('PO', 'PO-').replace('PO--', 'PO-');
+        const normalized = id.startsWith('PO-') ? id : 'PO-' + id.slice(2);
+        return DEMO_ORDERS.find(o => o.id.toLowerCase() === normalized.toLowerCase());
+      }
+      if (t.includes('direct mail') || t.includes('postcard') || t.includes('member acquisition')) {
+        return DEMO_ORDERS.find(o => o.id === 'PO-28455');
+      }
+      if (t.includes('window') || t.includes('retail display')) {
+        return DEMO_ORDERS.find(o => o.id === 'PO-28491');
+      }
+      if (t.includes('trade show') || t.includes('booth') || t.includes('atlanta')) {
+        return DEMO_ORDERS.find(o => o.id === 'PO-28512');
+      }
+      if (t.includes('signage') || t.includes('store sign')) {
+        return DEMO_ORDERS.find(o => o.id === 'PO-28402');
+      }
+      if (t.includes('drinkware') || t.includes('tumbler') || t.includes('summer promo')) {
+        return DEMO_ORDERS.find(o => o.id === 'PO-28540');
+      }
+      return null;
+    }
+
+    function formatOrderStatus(order) {
+      let reply = `<strong>${order.id}</strong> — ${order.title}<br><br>`;
+      reply += `Status: <strong>${order.status}</strong><br>`;
+      reply += `Qty: ${order.quantity.toLocaleString()} units<br>`;
+      reply += `Est. ship: ${order.shipDate}<br>`;
+      reply += `Due: ${order.dueDate}<br>`;
+      reply += `Latest: ${order.lastUpdate}`;
+      if (order.tracking) {
+        reply += `<br><br>Tracking: <span class="font-mono text-xs">${order.tracking}</span> (UPS)`;
+      }
+      reply += `<br><br><a href="portal.html" class="text-[#0D9488] underline">Log in to Customer Portal</a> for full timeline &amp; proofs.`;
+      return reply;
+    }
+
+    function buildEstimate(text) {
+      const t = text.toLowerCase();
+      const qty = parseQuantity(text);
+
+      for (const item of ESTIMATE_CATALOG) {
+        if (item.keywords.some(kw => t.includes(kw))) {
+          const quantity = qty || item.minQty;
+          const effectiveQty = Math.max(quantity, item.minQty);
+
+          if (item.flatPrice) {
+            const low = Math.round(item.flatPrice * 0.92);
+            const high = Math.round(item.flatPrice * 1.08);
+            return `Ballpark for <strong>${item.label}</strong>:<br><br>` +
+              `Estimated range: <strong>$${low.toLocaleString()} – $${high.toLocaleString()}</strong><br>` +
+              `Includes design prep, production, and standard shipping.<br>` +
+              `Lead time: typically 12–18 business days.<br><br>` +
+              `Want a formal quote? <a href="#" onclick="event.preventDefault(); showQuoteModal(); toggleChat();" class="text-[#0D9488] underline">Request a quote</a> and our team will confirm within 3 hours.`;
+          }
+
+          const unitPrice = effectiveQty >= 10000 ? item.unitPrice * 0.82
+            : effectiveQty >= 5000 ? item.unitPrice * 0.88
+            : effectiveQty >= 2000 ? item.unitPrice * 0.94
+            : item.unitPrice;
+
+          const subtotal = Math.round(effectiveQty * unitPrice);
+          const setup = effectiveQty < 2000 ? 285 : 0;
+          const shipping = Math.round(subtotal * 0.06);
+          const total = subtotal + setup + shipping;
+          const low = Math.round(total * 0.95);
+          const high = Math.round(total * 1.05);
+
+          return `Ballpark estimate for <strong>${effectiveQty.toLocaleString()} ${item.label}</strong>:<br><br>` +
+            `Unit cost: ~$${unitPrice.toFixed(2)}/ea${setup ? ' + $285 setup' : ''}<br>` +
+            `Estimated total: <strong>$${low.toLocaleString()} – $${high.toLocaleString()}</strong> (incl. est. shipping)<br>` +
+            `Typical production window: 8–14 business days.<br><br>` +
+            `This is a demo estimate. <a href="#" onclick="event.preventDefault(); showQuoteModal(); toggleChat();" class="text-[#0D9488] underline">Submit for a formal quote</a> for exact pricing.`;
+        }
+      }
+      return null;
+    }
+
+    function respondToChat(text) {
+      const t = text.toLowerCase();
+      let reply = "I can help with two things: <strong>order tracking</strong> (try a PO like PO-28491) or <strong>project estimates</strong> (e.g. \"estimate 5,000 brochures\"). What would you like?";
+
+      const isTracking = t.includes('track') || t.includes('where') || t.includes('status') || t.includes('ship') || t.includes('delivery') || /po-?\d{4,6}/i.test(t);
+      const isEstimate = t.includes('estimate') || t.includes('quote') || t.includes('price') || t.includes('cost') || t.includes('how much') || t.includes('ballpark');
+
+      if (isTracking) {
+        const order = findOrder(text);
+        if (order) {
+          reply = formatOrderStatus(order);
+        } else if (t.includes('track') && !/po-?\d{4,6}/i.test(t)) {
+          reply = 'Sure — share your PO number (e.g. <strong>PO-28491</strong>) and I\'ll pull the latest status. Demo POs you can try: PO-28491, PO-28455, PO-28512.';
+        } else {
+          reply = 'I couldn\'t find that PO in our demo data. Try <strong>PO-28491</strong>, <strong>PO-28455</strong>, or <strong>PO-28512</strong>. Logged-in customers see all active jobs in the <a href="portal.html" class="text-[#0D9488] underline">Customer Portal</a>.';
+        }
+      } else if (isEstimate) {
+        const estimate = buildEstimate(text);
+        reply = estimate || 'Tell me what you\'re printing and roughly how many — e.g. <strong>"estimate 10,000 postcards"</strong> or <strong>"quote for trade show booth"</strong>. I support brochures, postcards, window clings, signage, drinkware, and booth graphics.';
+      } else if (t.includes('hello') || t.includes('hi') || t.includes('hey')) {
+        reply = 'Hello! I\'m here to help you track production jobs or get a quick project estimate. Try one of the suggestion chips below, or ask something like "Where is PO-28455?" or "Estimate 2,400 window clings."';
+      } else if (t.includes('portal') || t.includes('login') || t.includes('log in')) {
+        reply = 'The <a href="portal.html" class="text-[#0D9488] underline">Customer Portal</a> gives you full visibility — proofs, invoices, timelines, and more. Demo login: <span class="font-mono text-xs">demo@winshape.org</span> / <span class="font-mono text-xs">demo123</span>.';
+      } else if (t.includes('proof')) {
+        reply = 'Proof review is available in the Customer Portal once you\'re logged in. PO-28512 (Trade Show Booth Graphics) currently has a proof awaiting review. <a href="portal.html" class="text-[#0D9488] underline">Log in to review →</a>';
+      }
+
+      const msgs = document.getElementById('chat-messages');
+      if (msgs) {
+        const typing = document.createElement('div');
+        typing.className = 'text-xs text-slate-400 px-1';
+        typing.textContent = 'Drummond Assist is typing…';
+        msgs.appendChild(typing);
+        msgs.scrollTop = msgs.scrollHeight;
+
+        setTimeout(() => {
+          typing.remove();
+          addChatMessage('ai', reply);
+        }, 650);
+      }
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      if (!input || !input.value.trim()) return;
+      const val = input.value.trim();
+      addChatMessage('user', val);
+      input.value = '';
+      setTimeout(() => respondToChat(val), 420);
+    }
+
+    function toggleChat() {
+      const win = document.getElementById('chat-window');
+      if (!win) return;
+      chatOpen = !chatOpen;
+      if (chatOpen) {
+        win.classList.remove('hidden');
+        win.classList.add('flex');
+        initChatbot();
+        const input = document.getElementById('chat-input');
+        setTimeout(() => input && input.focus(), 80);
+      } else {
+        win.classList.remove('flex');
+        win.classList.add('hidden');
+      }
     }
 
     function initSmoothAnchors() {
@@ -743,7 +1024,8 @@
       initMobileMenu();
       initKeyboard();
       initSmoothAnchors();
-      console.log('%c[Drummond] Homepage prototype ready. All portal flows are fully interactive.', 'color:#64748b');
+      initChatbot();
+      console.log('%c[Drummond] Homepage ready. Press / to open Drummond Assist.', 'color:#64748b');
     }
 
     window.onload = init;
