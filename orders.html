@@ -33,6 +33,14 @@
     .timeline-dot { position: absolute; left: 0; width: 20px; height: 20px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 10px; }
     .timeline-dot.complete { background: #0D9488; color: white; }
     .timeline-dot.pending { background: white; border: 2px solid #cbd5e1; color: #64748b; }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800">
@@ -203,6 +211,39 @@
           <button onclick="hideOrderModal()" class="text-sm px-5 h-9 rounded-2xl bg-[#1F3A5F] text-white">Close</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Floating Chatbot -->
+  <div id="chat-fab" onclick="toggleChat()"
+       class="fixed bottom-6 right-6 w-12 h-12 bg-[#0D9488] hover:bg-teal-700 shadow-lg shadow-teal-900/30 text-white rounded-2xl flex items-center justify-center cursor-pointer z-[90] active:scale-95 transition">
+    <i class="fa-solid fa-comments text-xl"></i>
+  </div>
+
+  <div id="chat-window" class="hidden fixed bottom-20 right-5 w-80 md:w-96 bg-white border border-slate-200 shadow-2xl rounded-3xl overflow-hidden z-[95] flex flex-col" style="height: 420px;">
+    <div class="px-4 py-3 bg-[#1F3A5F] text-white flex items-center justify-between">
+      <div class="flex items-center gap-x-2.5">
+        <div class="w-7 h-7 bg-white/20 rounded-full flex items-center justify-center">
+          <i class="fa-solid fa-robot text-sm"></i>
+        </div>
+        <div>
+          <div class="text-sm font-semibold">Pace Assist</div>
+          <div class="text-[10px] text-white/60 -mt-0.5">Track orders • Get estimates</div>
+        </div>
+      </div>
+      <button onclick="toggleChat()" class="text-white/70 hover:text-white px-1">×</button>
+    </div>
+
+    <div id="chat-messages" class="flex-1 p-3 overflow-auto space-y-2.5 text-sm bg-slate-50"></div>
+
+    <div class="p-2 border-t bg-white">
+      <div class="flex flex-wrap gap-1.5 mb-2 px-1" id="chat-suggestions"></div>
+      <div class="flex gap-x-2">
+        <input id="chat-input" onkeypress="if (event.key === 'Enter') sendChatMessage()"
+               class="flex-1 text-sm border border-slate-200 focus:border-[#0D9488] rounded-2xl px-3 py-2 outline-none" placeholder="Ask about an order or estimate...">
+        <button onclick="sendChatMessage()" class="px-4 rounded-2xl bg-[#0D9488] text-white text-sm font-medium">Send</button>
+      </div>
+      <div class="text-[9px] text-center text-slate-400 mt-1.5">Simulated AI — connected to your Pace jobs</div>
     </div>
   </div>
 
@@ -415,6 +456,155 @@
       }
     }
 
+    // ==================== CHATBOT ====================
+    let chatOpen = false;
+
+    function initChatbot() {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs || msgs.dataset.init) return;
+      msgs.dataset.init = 'true';
+
+      addChatMessage('ai', 'Hi Jordan. I can look up any of your active orders or ballpark a new project estimate. Try a PO number or ask "estimate 5,000 brochures."');
+
+      const chips = ['Where is PO-28491?', 'Track my direct mail', 'Estimate 10,000 postcards', 'Orders in production'];
+      const sug = document.getElementById('chat-suggestions');
+      if (sug) {
+        chips.forEach(text => {
+          const b = document.createElement('button');
+          b.className = 'text-xs px-3 py-1 bg-white border border-slate-200 hover:border-teal-300 rounded-2xl';
+          b.textContent = text;
+          b.onclick = () => {
+            addChatMessage('user', text);
+            setTimeout(() => respondToChat(text), 380);
+          };
+          sug.appendChild(b);
+        });
+      }
+    }
+
+    function addChatMessage(role, text) {
+      const msgs = document.getElementById('chat-messages');
+      if (!msgs) return;
+      const div = document.createElement('div');
+      div.className = `flex ${role === 'user' ? 'justify-end' : ''}`;
+      div.innerHTML = `<div class="chat-bubble ${role === 'user' ? 'bg-[#1F3A5F] text-white' : 'bg-white border border-slate-200'}">${text}</div>`;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function findOrderInChat(text) {
+      const t = text.toLowerCase();
+      const orders = getEffectiveOrders();
+      const poMatch = t.match(/po-?\d{4,6}/i);
+      if (poMatch) {
+        const raw = poMatch[0].toUpperCase();
+        const id = raw.includes('-') ? raw : 'PO-' + raw.replace('PO', '');
+        return orders.find(o => o.id.toLowerCase() === id.toLowerCase());
+      }
+      if (t.includes('direct mail') || t.includes('postcard')) return orders.find(o => o.id === 'PO-28455');
+      if (t.includes('window') || t.includes('retail')) return orders.find(o => o.id === 'PO-28491');
+      if (t.includes('trade show') || t.includes('booth')) return orders.find(o => o.id === 'PO-28512');
+      if (t.includes('signage')) return orders.find(o => o.id === 'PO-28402');
+      if (t.includes('drinkware') || t.includes('tumbler')) return orders.find(o => o.id === 'PO-28540');
+      return null;
+    }
+
+    function formatOrderReply(order) {
+      const latest = order.timeline.filter(s => s.complete).pop();
+      let reply = `<strong>${order.id}</strong> — ${order.title}<br><br>Status: <strong>${order.status}</strong><br>Qty: ${order.quantity.toLocaleString()} • Value: $${order.value.toLocaleString()}<br>Due: ${order.dueDate} • Est. ship: ${order.shipDate}`;
+      if (latest) reply += `<br>Latest: ${latest.step} (${latest.date})`;
+      if (order.tracking) reply += `<br><br>Tracking: <span class="font-mono text-xs">${order.tracking}</span>`;
+      reply += `<br><br><a href="#" onclick="event.preventDefault(); showOrderModal('${order.id}');" class="text-[#0D9488] underline">Open full order details →</a>`;
+      return reply;
+    }
+
+    function buildOrderEstimate(text) {
+      const t = text.toLowerCase();
+      const qtyMatch = text.replace(/,/g, '').match(/(\d{1,3}(?:\d{3})*|\d+)/);
+      const qty = qtyMatch ? parseInt(qtyMatch[1], 10) : null;
+
+      const catalog = [
+        { keys: ['brochure', 'booklet'], label: 'brochures', rate: 0.28, min: 500 },
+        { keys: ['postcard', 'direct mail'], label: 'postcards', rate: 0.14, min: 2500 },
+        { keys: ['window', 'cling'], label: 'window clings', rate: 3.20, min: 100 },
+        { keys: ['signage', 'sign'], label: 'signage', rate: 145, min: 10 },
+        { keys: ['tumbler', 'drinkware'], label: 'tumblers', rate: 8.50, min: 250 },
+        { keys: ['trade show', 'booth'], label: 'trade show booth', flat: 12480 }
+      ];
+
+      for (const item of catalog) {
+        if (item.keys.some(k => t.includes(k))) {
+          if (item.flat) {
+            return `Ballpark for <strong>${item.label}</strong>: $${(item.flat * 0.95).toLocaleString()} – $${(item.flat * 1.05).toLocaleString()}. Typical lead time 12–18 days. Contact your account manager Alex for a formal quote.`;
+          }
+          const q = Math.max(qty || item.min, item.min);
+          const total = Math.round(q * item.rate * (q >= 5000 ? 0.9 : 1) * 1.06);
+          return `Ballpark for <strong>${q.toLocaleString()} ${item.label}</strong>: ~$${Math.round(total * 0.95).toLocaleString()} – $${Math.round(total * 1.05).toLocaleString()} (incl. est. shipping). Production: 8–14 business days.`;
+        }
+      }
+      return null;
+    }
+
+    function respondToChat(text) {
+      const t = text.toLowerCase();
+      let reply = "I can track orders by PO number or give ballpark estimates. Try \"Where is PO-28491?\" or \"Estimate 5,000 brochures.\"";
+
+      const isEstimate = t.includes('estimate') || t.includes('quote') || t.includes('price') || t.includes('cost');
+      const isTracking = t.includes('track') || t.includes('where') || t.includes('status') || t.includes('ship') || /po-?\d{4,6}/i.test(t) || t.includes('production') || t.includes('in production');
+
+      if (isTracking && !isEstimate) {
+        if (t.includes('in production') || t.includes('production')) {
+          const active = getEffectiveOrders().filter(o => o.status === 'In Production');
+          if (active.length) {
+            reply = `You have <strong>${active.length} order${active.length > 1 ? 's' : ''}</strong> in production:<br><br>` +
+              active.map(o => `• <strong>${o.id}</strong> — ${o.title} (due ${o.dueDate})`).join('<br>') +
+              '<br><br>Click any PO in the table for full timeline.';
+          } else {
+            reply = 'No orders are currently in production. All caught up!';
+          }
+        } else {
+          const order = findOrderInChat(text);
+          reply = order ? formatOrderReply(order) : 'I couldn\'t find that order. Try PO-28491, PO-28455, or PO-28512 — or search the table above.';
+        }
+      } else if (isEstimate) {
+        reply = buildOrderEstimate(text) || 'Tell me what you need and a quantity — e.g. "estimate 10,000 postcards" or "quote trade show booth."';
+      }
+
+      const msgs = document.getElementById('chat-messages');
+      if (msgs) {
+        const typing = document.createElement('div');
+        typing.className = 'text-xs text-slate-400 px-1';
+        typing.textContent = 'Pace Assist is typing…';
+        msgs.appendChild(typing);
+        msgs.scrollTop = msgs.scrollHeight;
+        setTimeout(() => { typing.remove(); addChatMessage('ai', reply); }, 650);
+      }
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      if (!input || !input.value.trim()) return;
+      const val = input.value.trim();
+      addChatMessage('user', val);
+      input.value = '';
+      setTimeout(() => respondToChat(val), 420);
+    }
+
+    function toggleChat() {
+      const win = document.getElementById('chat-window');
+      if (!win) return;
+      chatOpen = !chatOpen;
+      if (chatOpen) {
+        win.classList.remove('hidden');
+        win.classList.add('flex');
+        initChatbot();
+        setTimeout(() => document.getElementById('chat-input')?.focus(), 80);
+      } else {
+        win.classList.remove('flex');
+        win.classList.add('hidden');
+      }
+    }
+
     function initOrders() {
       if (!isLoggedIn()) {
         window.location.href = 'portal.html';
@@ -434,9 +624,10 @@
 
       // Nice touch: pressing enter in search also filters (already on keyup)
       filterInitialFromURL();
+      initChatbot();
 
       // Demo tip in console
-      console.log('%c[Drummond Orders] Smart search active. Try typing "PO-28" or "signage". Click rows for full timeline.', 'color:#64748b');
+      console.log('%c[Drummond Orders] Smart search active. Try the chatbot for order tracking & estimates.', 'color:#64748b');
     }
 
     window.onload = initOrders;
